@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #0B2D4A;
+  --navy-hover: #082136;
+  --navy-active: #051624;
+  --saffron: #EE7B1C;
+  --green: #2E9D4E;
+  --bg-light: #F4F7F9;
+  --border-subtle: #E2E8ED;
+  --muted: #66727D;
+  --ink: #0F172A;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 215 40% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 40% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 40% 11%;
+    --primary: 208 74% 17%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 205 24% 96%;
+    --secondary-foreground: 208 74% 17%;
+    --muted: 205 24% 96%;
+    --muted-foreground: 210 9% 44%;
+    --accent: 205 30% 95%;
+    --accent-foreground: 208 74% 17%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 205 24% 90%;
+    --input: 205 24% 90%;
+    --ring: 208 74% 17%;
+    --radius: 0.5rem;
+  }
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #ffffff;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Manrope', 'Inter', sans-serif;
+}
+
+::selection {
+  background: rgba(11, 45, 74, 0.12);
+  color: var(--navy);
+}
+
+/* Focus visibility for accessibility */
+a:focus-visible, button:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .container-page {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#0B2D4A] bg-[#0B2D4A]/[0.06] px-3 py-1 rounded-full;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-[#0B2D4A] hover:bg-[#082136] active:bg-[#051624] text-white font-medium px-5 py-2.5 rounded-[8px] transition-colors duration-150 shadow-sm disabled:opacity-60 disabled:pointer-events-none;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F4F7F9] active:bg-[#E2E8ED] text-[#0B2D4A] border border-[#0B2D4A] font-medium px-5 py-2.5 rounded-[8px] transition-colors duration-150;
+  }
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1Fb457] text-white font-medium px-5 py-2.5 rounded-[8px] transition-colors duration-150 shadow-sm;
+  }
+  .card-surface {
+    @apply bg-white border border-[#E2E8ED] rounded-[10px];
+    box-shadow: 0 1px 3px rgba(11,45,74,0.05), 0 1px 2px rgba(11,45,74,0.03);
+  }
+  .card-hover {
+    @apply transition-all duration-200;
+  }
+  .card-hover:hover {
+    box-shadow: 0 10px 28px -6px rgba(11,45,74,0.14), 0 2px 8px -2px rgba(11,45,74,0.06);
+    transform: translateY(-2px);
+    border-color: #CBD7E2;
+  }
+  .link-muted {
+    @apply text-[#66727D] hover:text-[#0B2D4A] transition-colors;
+  }
+  .tricolor-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--saffron) 0 33.33%, #ffffff 33.33% 66.66%, var(--green) 66.66% 100%);
+  }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
