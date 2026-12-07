@@ -8,6 +8,7 @@ const router = express.Router();
 
 router.post('/otp/request', lookupLimiter, optionalAuth, asyncHandler(ctrl.requestOtpForLookup));
 router.post('/otp/verify', lookupLimiter, optionalAuth, asyncHandler(ctrl.verifyOtpForLookup));
+router.post('/otp/firebase-verify', lookupLimiter, optionalAuth, asyncHandler(ctrl.verifyFirebaseOtpForLookup));
 router.post('/lookup', lookupLimiter, optionalAuth, asyncHandler(ctrl.lookupUniversalVehicle));
 router.get('/:registrationNumber', optionalAuth, asyncHandler(ctrl.getVehicleByRegistration));
 router.post('/:registrationNumber/challans', lookupLimiter, optionalAuth, asyncHandler(ctrl.checkVehicleChallans));

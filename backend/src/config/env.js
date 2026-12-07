@@ -90,6 +90,7 @@ module.exports = {
   smsApiKey: process.env.SMS_API_KEY || '',
   smsSenderId: process.env.SMS_SENDER_ID || 'CHLSAV',
   smsConfigured: Boolean(process.env.SMS_PROVIDER_URL && process.env.SMS_API_KEY),
+  firebaseProjectId: process.env.FIREBASE_PROJECT_ID || '',
   serviceFees,
   supportEmail: process.env.SUPPORT_EMAIL || '',
   supportPhone: process.env.SUPPORT_PHONE || '',

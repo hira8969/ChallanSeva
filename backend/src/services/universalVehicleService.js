@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
 const config = require('../config/env');
 const ConsentRecord = require('../models/ConsentRecord');
 const LookupOtp = require('../models/LookupOtp');
@@ -126,6 +127,99 @@ async function verifyLookupOtp({ registrationNumber, phone, otp }) {
 
   return {
     verified: true,
+    registrationNumber: parsed.normalized,
+    phone: normalizedPhone,
+  };
+}
+
+let cachedGoogleCerts = { certs: null, expiresAt: 0 };
+
+async function getFirebasePublicCerts() {
+  if (cachedGoogleCerts.certs && cachedGoogleCerts.expiresAt > Date.now()) {
+    return cachedGoogleCerts.certs;
+  }
+  const response = await fetch(
+    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com',
+    { signal: AbortSignal.timeout(10000) },
+  );
+  if (!response.ok) {
+    throw new AppError(502, 'FIREBASE_CERTS_UNAVAILABLE', 'Unable to verify Firebase authentication right now.');
+  }
+  const certs = await response.json();
+  cachedGoogleCerts = { certs, expiresAt: Date.now() + 60 * 60 * 1000 };
+  return certs;
+}
+
+async function verifyFirebaseLookupToken({ registrationNumber, phone, idToken }) {
+  const parsed = parseIndianRegistrationNumber(registrationNumber);
+  if (!parsed.valid) throw new AppError(400, 'VALIDATION_ERROR', parsed.reason);
+
+  const normalizedPhone = normalizeIndianPhone(phone);
+  if (!normalizedPhone) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Enter a valid 10-digit mobile number.');
+  }
+  if (!config.firebaseProjectId) {
+    throw new AppError(503, 'FIREBASE_NOT_CONFIGURED', 'FIREBASE_PROJECT_ID is not configured on the server.');
+  }
+  const token = String(idToken || '').trim();
+  if (!token) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Firebase verification token is required.');
+  }
+
+  const decodedHeader = jwt.decode(token, { complete: true });
+  const kid = decodedHeader?.header?.kid;
+  if (!kid) {
+    throw new AppError(401, 'FIREBASE_TOKEN_INVALID', 'Invalid Firebase ID token.');
+  }
+
+  const certs = await getFirebasePublicCerts();
+  const cert = certs?.[kid];
+  if (!cert) {
+    throw new AppError(401, 'FIREBASE_TOKEN_INVALID', 'Firebase signing key not found.');
+  }
+
+  let payload;
+  try {
+    payload = jwt.verify(token, cert, {
+      algorithms: ['RS256'],
+      audience: config.firebaseProjectId,
+      issuer: `https://securetoken.google.com/${config.firebaseProjectId}`,
+    });
+  } catch {
+    throw new AppError(401, 'FIREBASE_TOKEN_INVALID', 'Firebase OTP session is invalid or expired.');
+  }
+
+  if (!payload?.sub || !payload?.phone_number) {
+    throw new AppError(401, 'FIREBASE_TOKEN_INVALID', 'Firebase token does not contain a verified phone number.');
+  }
+
+  const tokenDigits = String(payload.phone_number).replace(/\D/g, '').slice(-10);
+  const inputDigits = normalizedPhone.replace(/\D/g, '').slice(-10);
+  if (!tokenDigits || tokenDigits !== inputDigits) {
+    throw new AppError(403, 'PHONE_MISMATCH', 'Verified Firebase phone number does not match the entered mobile number.');
+  }
+
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+  if (mongoose.connection.readyState === 1) {
+    await LookupOtp.create({
+      registrationNumber: parsed.normalized,
+      phone: normalizedPhone,
+      otpHash: hashToken(`firebase:${payload.sub}:${Date.now()}`),
+      verified: true,
+      expiresAt,
+    });
+  } else {
+    memoryOtpStore.set(`${parsed.normalized}:${normalizedPhone}`, {
+      otpHash: hashToken(`firebase:${payload.sub}`),
+      attempts: 0,
+      verified: true,
+      expiresAt: expiresAt.getTime(),
+    });
+  }
+
+  return {
+    verified: true,
+    provider: 'firebase',
     registrationNumber: parsed.normalized,
     phone: normalizedPhone,
   };
@@ -648,6 +742,7 @@ async function buildVehicleReport({ registrationNumber, userId }) {
 module.exports = {
   requestLookupOtp,
   verifyLookupOtp,
+  verifyFirebaseLookupToken,
   performUniversalLookup,
   getVehicleSnapshot,
   buildVehicleReport,

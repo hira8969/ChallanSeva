@@ -18,6 +18,7 @@ export const vehicleService = {
   // Universal Vehicle Lookup & Challan Intelligence routes
   requestLookupOtp: (payload) => api.post('/vehicle/otp/request', payload).then((r) => r.data),
   verifyLookupOtp: (payload) => api.post('/vehicle/otp/verify', payload).then((r) => r.data),
+  verifyFirebaseLookupOtp: (payload) => api.post('/vehicle/otp/firebase-verify', payload).then((r) => r.data),
   lookupUniversalVehicle: (payload) => api.post('/vehicle/lookup', payload).then((r) => r.data),
   getVehicleSnapshot: (reg) => api.get(`/vehicle/${encodeURIComponent(reg)}`).then((r) => r.data),
   checkVehicleChallans: (reg, payload) => api.post(`/vehicle/${encodeURIComponent(reg)}/challans`, payload).then((r) => r.data),

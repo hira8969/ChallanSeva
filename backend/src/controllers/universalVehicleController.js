@@ -3,6 +3,7 @@ const { parseIndianRegistrationNumber } = require('../utils/indianPlate');
 const {
   requestLookupOtp,
   verifyLookupOtp,
+  verifyFirebaseLookupToken,
   performUniversalLookup,
   getVehicleSnapshot,
   buildVehicleReport,
@@ -36,6 +37,15 @@ exports.verifyOtpForLookup = async (req, res) => {
     registrationNumber: req.body?.registrationNumber,
     phone: req.body?.phone,
     otp: req.body?.otp,
+  });
+  res.json(result);
+};
+
+exports.verifyFirebaseOtpForLookup = async (req, res) => {
+  const result = await verifyFirebaseLookupToken({
+    registrationNumber: req.body?.registrationNumber,
+    phone: req.body?.phone,
+    idToken: req.body?.idToken,
   });
   res.json(result);
 };

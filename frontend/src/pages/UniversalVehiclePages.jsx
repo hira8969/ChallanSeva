@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -19,6 +19,12 @@ import { usePublicConfig } from '../context/ConfigContext'
 import { useVehicleSession } from '../context/VehicleSessionContext'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { getErrorMessage } from '../services/api'
+import {
+  clearFirebaseRecaptcha,
+  confirmFirebasePhoneOtp,
+  isFirebasePhoneAuthConfigured,
+  sendFirebasePhoneOtp,
+} from '../services/firebasePhoneAuth'
 import { vehicleService } from '../services/vehicleService'
 import { formatDate, normalizeRegNo, rupees } from '../utils/formatters'
 import { validateIndianPlate } from '../utils/indianPlate'
@@ -145,6 +151,9 @@ export function UniversalVehicleDashboardPage() {
   const [otpSent, setOtpSent] = useState(false)
   const [otpBusy, setOtpBusy] = useState(false)
   const [otpNote, setOtpNote] = useState('')
+  const [stepPrompt, setStepPrompt] = useState(false)
+  const firebaseConfirmationRef = useRef(null)
+  const firebaseOtpEnabled = isFirebasePhoneAuthConfigured()
   const [consent, setConsent] = useState(true)
   const [loading, setLoading] = useState(false)
   const [retryingKey, setRetryingKey] = useState('')
@@ -204,14 +213,22 @@ export function UniversalVehicleDashboardPage() {
     setOtpNote('')
     setOtpBusy(true)
     try {
-      await vehicleService.requestLookupOtp({
-        registrationNumber: check.normalized,
-        phone: cleanPhone,
-      })
-      setPhoneSession(cleanPhone, false)
-      setOtpSent(true)
-      setOtpNote('OTP sent to your mobile number.')
+      if (firebaseOtpEnabled) {
+        firebaseConfirmationRef.current = await sendFirebasePhoneOtp(cleanPhone, 'cs-firebase-recaptcha')
+        setPhoneSession(cleanPhone, false)
+        setOtpSent(true)
+        setOtpNote('OTP sent via Firebase SMS to your mobile number.')
+      } else {
+        await vehicleService.requestLookupOtp({
+          registrationNumber: check.normalized,
+          phone: cleanPhone,
+        })
+        setPhoneSession(cleanPhone, false)
+        setOtpSent(true)
+        setOtpNote('OTP sent to your mobile number.')
+      }
     } catch (err) {
+      clearFirebaseRecaptcha()
       setPhoneSession(cleanPhone, false)
       setOtpNote(getErrorMessage(err, 'SMS OTP gateway not configured yet — mobile number recorded with consent.'))
     } finally {
@@ -229,13 +246,24 @@ export function UniversalVehicleDashboardPage() {
     setError('')
     setOtpBusy(true)
     try {
-      await vehicleService.verifyLookupOtp({
-        registrationNumber: check.normalized,
-        phone: cleanPhone,
-        otp: otpInput.trim(),
-      })
+      if (firebaseOtpEnabled && firebaseConfirmationRef.current) {
+        const { idToken } = await confirmFirebasePhoneOtp(firebaseConfirmationRef.current, otpInput.trim())
+        await vehicleService.verifyFirebaseLookupOtp({
+          registrationNumber: check.normalized,
+          phone: cleanPhone,
+          idToken,
+        })
+      } else {
+        await vehicleService.verifyLookupOtp({
+          registrationNumber: check.normalized,
+          phone: cleanPhone,
+          otp: otpInput.trim(),
+        })
+      }
       setPhoneSession(cleanPhone, true)
-      setOtpNote('Mobile number OTP verified.')
+      setStepPrompt(false)
+      setOtpNote('Mobile number OTP verified. Loading vehicle & owner details…')
+      await runLookup(check.normalized)
     } catch (err) {
       setError(getErrorMessage(err, 'OTP verification failed.'))
     } finally {
@@ -263,6 +291,16 @@ export function UniversalVehicleDashboardPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (firebaseOtpEnabled && !phoneOtpVerified) {
+      const check = validateIndianPlate(plateInput)
+      if (!check.valid) return setError(check.message)
+      if (!consent) return setError('Confirm user consent before querying authorized vehicle services.')
+      setError('')
+      setStepPrompt(true)
+      setOtpNote('Step 2: Enter your mobile number and verify OTP to view vehicle & owner details.')
+      return
+    }
+    setStepPrompt(false)
     await runLookup(plateInput)
   }
 
@@ -376,8 +414,9 @@ export function UniversalVehicleDashboardPage() {
               onClick={handleSendOtp}
               disabled={otpBusy}
             >
-              {otpBusy ? 'Sending…' : (cfg.otpEnabled ? 'Send OTP' : 'Verify / Save Mobile')}
+              {otpBusy ? 'Sending…' : (firebaseOtpEnabled || cfg.otpEnabled ? 'Send OTP' : 'Verify / Save Mobile')}
             </button>
+            <div id="cs-firebase-recaptcha" />
 
             {otpSent && (
               <>
@@ -404,7 +443,7 @@ export function UniversalVehicleDashboardPage() {
             )}
           </div>
 
-          {otpNote && (
+          {(otpNote || stepPrompt) && (
             <p className={phoneOtpVerified ? 'cs-uv-otp-ok' : 'cs-uv-otp-note'}>{otpNote}</p>
           )}
 
