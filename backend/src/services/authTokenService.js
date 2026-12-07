@@ -47,7 +47,7 @@ function attachSessionCookies(res, accessToken, refreshToken) {
   res.cookie(config.cookieName, accessToken, {
     httpOnly: true,
     secure: config.cookieSecure,
-    sameSite: 'lax',
+    sameSite: config.cookieSameSite,
     path: '/api',
     maxAge: 60 * 60 * 1000,
   });
@@ -55,7 +55,7 @@ function attachSessionCookies(res, accessToken, refreshToken) {
     res.cookie(config.refreshCookieName, refreshToken, {
       httpOnly: true,
       secure: config.cookieSecure,
-      sameSite: 'lax',
+      sameSite: config.cookieSameSite,
       path: '/api/auth',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
@@ -66,13 +66,13 @@ function clearSessionCookies(res) {
   res.clearCookie(config.cookieName, {
     httpOnly: true,
     secure: config.cookieSecure,
-    sameSite: 'lax',
+    sameSite: config.cookieSameSite,
     path: '/api',
   });
   res.clearCookie(config.refreshCookieName, {
     httpOnly: true,
     secure: config.cookieSecure,
-    sameSite: 'lax',
+    sameSite: config.cookieSameSite,
     path: '/api/auth',
   });
 }
