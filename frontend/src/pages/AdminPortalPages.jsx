@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Activity, ArrowDownToLine, CreditCard, RefreshCw, Search, Server, ShieldCheck,
+  Activity, ArrowDownToLine, ArrowUpRight, CreditCard, Layers, RefreshCw, Search, Server, Settings, ShieldCheck,
   UserCheck, Users, WalletCards,
 } from 'lucide-react'
 import { ErrorMessage, LoadingState, StatCard, StatusBadge, SuccessMessage } from '../components/Feedback'
@@ -11,58 +11,179 @@ import api, { getErrorMessage } from '../services/api'
 import { formatDate, formatDateTime, money, rupees, titleCase } from '../utils/formatters'
 import { DataTable, PortalHeading, PortalPanel } from './CustomerPortalPages'
 
+const ADMIN_QUICK_ACTIONS = [
+  { label: 'User Management', desc: 'Customers & super-admin access', to: '/admin/customers', icon: Users },
+  { label: 'Vehicle Searches', desc: 'Live plate lookups & PDF reports', to: '/admin/searches', icon: Search },
+  { label: 'API Providers & Logs', desc: 'VAHAN, e-Challan & SMS status', to: '/admin/providers', icon: Server },
+  { label: 'Payments & Refunds', desc: 'Transactions, Razorpay & refunds', to: '/admin/payments', icon: CreditCard },
+  { label: 'Services & Pricing', desc: 'Manage catalog & fee rules', to: '/admin/services', icon: Layers },
+  { label: 'System Settings', desc: 'Platform configuration & alerts', to: '/admin/settings', icon: Settings },
+]
+
 export function AdminDashboardPage() {
   usePageTitle('Enterprise Admin Overview')
   const overview = useApiResource('/admin/overview', null)
+  const [autoRefresh, setAutoRefresh] = useState(false)
+  const [statusFilter, setStatusFilter] = useState('')
+  const [caseSearch, setCaseSearch] = useState('')
+  const [lastSyncedAt, setLastSyncedAt] = useState(() => new Date())
   const d = overview.data || {}
   const maxStatus = Math.max(...Object.values(d.casesByStatus || {}), 1)
+
+  useEffect(() => {
+    if (!overview.loading && overview.data) {
+      setLastSyncedAt(new Date())
+    }
+  }, [overview.loading, overview.data])
+
+  useEffect(() => {
+    if (!autoRefresh) return undefined
+    const timer = setInterval(() => {
+      overview.refresh()
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [autoRefresh, overview.refresh])
+
+  const filteredCases = (d.newestCases || []).filter((c) => {
+    if (statusFilter && c.status !== statusFilter) return false
+    if (caseSearch.trim()) {
+      const q = caseSearch.trim().toLowerCase()
+      return (
+        String(c.caseNumber || '').toLowerCase().includes(q) ||
+        String(c.subject || '').toLowerCase().includes(q)
+      )
+    }
+    return true
+  })
 
   return (
     <>
       <PortalHeading
         title="Enterprise Operations Dashboard"
-        subtitle="Platform-wide telemetry across users, vehicle searches, payments, refunds, API providers, and partner desks."
-        action={<Link to="/admin/reports" className="cs-btn cs-btn-primary cs-btn-sm">Analytics &amp; Exports</Link>}
+        subtitle={`Platform-wide telemetry · Last synced ${lastSyncedAt.toLocaleTimeString()}`}
+        action={
+          <div className="cs-admin-head-actions">
+            <button
+              type="button"
+              className="cs-btn cs-btn-secondary cs-btn-sm"
+              onClick={() => overview.refresh()}
+              disabled={overview.loading}
+            >
+              <RefreshCw size={14} className={overview.loading ? 'cs-spin' : ''} />
+              <span>{overview.loading ? 'Refreshing…' : 'Refresh'}</span>
+            </button>
+            <button
+              type="button"
+              className={`cs-btn cs-btn-sm ${autoRefresh ? 'cs-btn-emerald' : 'cs-btn-secondary'}`}
+              onClick={() => setAutoRefresh((v) => !v)}
+            >
+              <Activity size={14} />
+              <span>{autoRefresh ? 'Live 30s: ON' : 'Auto-Refresh'}</span>
+            </button>
+            <Link to="/admin/reports" className="cs-btn cs-btn-primary cs-btn-sm">Analytics &amp; Exports</Link>
+          </div>
+        }
       />
       {overview.error && <ErrorMessage message={overview.error} onRetry={overview.refresh} />}
 
-      {overview.loading ? <LoadingState label="Loading enterprise metrics…" /> : (
+      {overview.loading && !overview.data ? <LoadingState label="Loading enterprise metrics…" /> : (
         <>
           <div className="cs-kpi-grid">
-            <StatCard label="Total Users" value={d.totalUsers ?? 0} helper={`${d.customers ?? 0} customers · ${d.agents ?? 0} agents`} icon={Users} />
-            <StatCard label="Total Searches" value={d.totalSearches ?? 0} icon={Search} />
-            <StatCard label="Total Transactions" value={d.totalTransactions ?? 0} helper={`${d.successfulPayments ?? 0} captured · ${d.failedPayments ?? 0} failed`} icon={CreditCard} tone="green" />
-            <StatCard label="Total Revenue" value={money(d.totalRevenuePaisa)} icon={WalletCards} tone="green" />
+            <Link to="/admin/customers" className="cs-kpi-link">
+              <StatCard label="Total Users" value={d.totalUsers ?? 0} helper={`${d.customers ?? 0} customers · ${d.agents ?? 0} agents`} icon={Users} />
+            </Link>
+            <Link to="/admin/searches" className="cs-kpi-link">
+              <StatCard label="Total Searches" value={d.totalSearches ?? 0} helper="Click to inspect searches" icon={Search} />
+            </Link>
+            <Link to="/admin/payments" className="cs-kpi-link">
+              <StatCard label="Total Transactions" value={d.totalTransactions ?? 0} helper={`${d.successfulPayments ?? 0} captured · ${d.failedPayments ?? 0} failed`} icon={CreditCard} tone="green" />
+            </Link>
+            <Link to="/admin/payments" className="cs-kpi-link">
+              <StatCard label="Total Revenue" value={money(d.totalRevenuePaisa)} helper="View payment ledger" icon={WalletCards} tone="green" />
+            </Link>
           </div>
 
           <div className="cs-kpi-grid">
-            <StatCard label="Pending Refunds" value={d.pendingRefunds ?? 0} icon={RefreshCw} tone="amber" />
-            <StatCard label="API Usage" value={d.apiUsageCount ?? 0} icon={Server} />
-            <StatCard label="API Success Rate" value={`${d.apiSuccessRate ?? 0}%`} icon={Activity} tone="green" />
-            <StatCard label="Pending Partners / Tickets" value={`${d.pendingAgents ?? 0} / ${d.openTickets ?? 0}`} helper="Pending agents · Open tickets" icon={UserCheck} tone="amber" />
+            <Link to="/admin/refunds" className="cs-kpi-link">
+              <StatCard label="Pending Refunds" value={d.pendingRefunds ?? 0} helper="Review refund queue" icon={RefreshCw} tone="amber" />
+            </Link>
+            <Link to="/admin/providers" className="cs-kpi-link">
+              <StatCard label="API Usage" value={d.apiUsageCount ?? 0} helper="View provider logs" icon={Server} />
+            </Link>
+            <Link to="/admin/providers" className="cs-kpi-link">
+              <StatCard label="API Success Rate" value={`${d.apiSuccessRate ?? 0}%`} helper="Check adapter health" icon={Activity} tone="green" />
+            </Link>
+            <Link to="/admin/agents" className="cs-kpi-link">
+              <StatCard label="Pending Partners / Tickets" value={`${d.pendingAgents ?? 0} / ${d.openTickets ?? 0}`} helper="Pending agents · Open tickets" icon={UserCheck} tone="amber" />
+            </Link>
           </div>
         </>
       )}
 
+      <PortalPanel title="Quick Operations">
+        <div className="cs-quick-action-grid cs-admin-quick-grid">
+          {ADMIN_QUICK_ACTIONS.map((item) => {
+            const Icon = item.icon
+            return (
+              <Link key={item.to} to={item.to} className="cs-quick-action-card">
+                <span className="cs-quick-action-icon"><Icon size={18} /></span>
+                <span className="cs-quick-action-body">
+                  <strong>{item.label}</strong>
+                  <span className="cs-muted-text">{item.desc}</span>
+                </span>
+                <ArrowUpRight size={15} className="cs-muted-text" />
+              </Link>
+            )
+          })}
+        </div>
+      </PortalPanel>
+
       <div className="cs-portal-two-col">
-        <PortalPanel title="Case Distribution">
+        <PortalPanel
+          title="Case Distribution"
+          action={statusFilter ? (
+            <button type="button" className="cs-text-link" onClick={() => setStatusFilter('')}>
+              Clear filter ({titleCase(statusFilter)})
+            </button>
+          ) : <span className="cs-muted-text">Click a bar to filter cases</span>}
+        >
           {Object.entries(d.casesByStatus || {}).length ? (
             <div className="cs-chart-list">
               {Object.entries(d.casesByStatus).map(([status, count]) => (
-                <div className="cs-chart-row" key={status}>
+                <button
+                  type="button"
+                  className={`cs-chart-row cs-chart-row-btn${statusFilter === status ? ' active' : ''}`}
+                  key={status}
+                  onClick={() => setStatusFilter((prev) => (prev === status ? '' : status))}
+                >
                   <span>{titleCase(status)}</span>
                   <progress className="cs-progress" value={Math.round((count / maxStatus) * 100)} max={100} />
                   <strong className="cs-mono">{count}</strong>
-                </div>
+                </button>
               ))}
             </div>
           ) : <p className="cs-muted-text">No case activity recorded yet.</p>}
         </PortalPanel>
 
-        <PortalPanel title="Recent Assistance Cases" action={<Link to="/admin/cases" className="cs-text-link">All Cases</Link>}>
+        <PortalPanel
+          title="Recent Assistance Cases"
+          action={
+            <div className="cs-admin-case-tools">
+              <input
+                type="search"
+                className="cs-input cs-input-sm"
+                placeholder="Filter case # or subject…"
+                value={caseSearch}
+                onChange={(e) => setCaseSearch(e.target.value)}
+                aria-label="Filter recent cases"
+              />
+              <Link to="/admin/cases" className="cs-text-link">All Cases</Link>
+            </div>
+          }
+        >
           <DataTable
             columns={['Case No.', 'Subject', 'Status', 'Updated']}
-            rows={d.newestCases || []}
+            rows={filteredCases}
             renderRow={(c) => (
               <>
                 <td><Link className="cs-text-link cs-mono" to={`/admin/cases/${c._id}`}>{c.caseNumber}</Link></td>
