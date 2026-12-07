@@ -1,0 +1,186 @@
+.cs-photo-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.cs-car-photo-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  mix-blend-mode: multiply;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.cs-car-photo-wrap.dragging {
+  cursor: grabbing;
+}
+
+.cs-turntable-rotator {
+  transform: perspective(1200px) rotateY(var(--cs-yaw, 0deg));
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+
+.cs-turntable-ring {
+  width: 82%;
+  height: 18px;
+  margin: -10px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(6, 51, 92, 0.16) 0%, rgba(29, 99, 255, 0.06) 55%, transparent 76%);
+  border: 1px dashed rgba(6, 51, 92, 0.18);
+  transform: rotateX(72deg) rotateZ(var(--cs-yaw, 0deg));
+  pointer-events: none;
+}
+
+.cs-car-motion-slot {
+  mix-blend-mode: multiply;
+}
+
+.cs-car-photo {
+  width: 100%;
+  max-height: 295px;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: contrast(1.04) saturate(1.05);
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 52%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse 88% 84% at 50% 52%, #000 62%, transparent 98%);
+  user-select: none;
+  pointer-events: none;
+}
+
+.cs-car-photo-flip {
+  transform: scaleX(-1);
+}
+
+.cs-floating-telemetry {
+  position: absolute;
+  top: -4px;
+  right: 8px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow: 0 8px 20px rgba(8, 27, 51, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.cs-floating-telemetry strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cs-navy-900);
+  line-height: 1.15;
+}
+
+.cs-floating-telemetry span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--cs-text-muted);
+}
+
+.cs-tele-blue svg { color: var(--cs-blue-600); }
+.cs-tele-red svg { color: var(--cs-red-600); }
+.cs-tele-green svg { color: var(--cs-green-600); }
+.cs-tele-navy svg { color: var(--cs-navy-800); }
+
+.cs-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--cs-green-500);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  animation: csPulseRing 2.2s infinite;
+  flex: 0 0 auto;
+}
+
+.cs-tele-red .cs-pulse-dot {
+  background-color: var(--cs-red-600);
+  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+}
+
+@keyframes csPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.cs-tile-art-box {
+  width: 100%;
+  height: 120px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid rgba(203, 213, 225, 0.65);
+  overflow: hidden;
+  transition: transform 200ms var(--cs-ease-out), box-shadow 200ms var(--cs-ease-out), border-color 200ms var(--cs-ease-out);
+}
+
+.cs-tile-car-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 88% 85% at 50% 52%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 85% at 50% 52%, #000 62%, transparent 100%);
+  transition: transform 220ms var(--cs-ease-out);
+}
+
+.cs-tile-bg-red {
+  background: linear-gradient(155deg, #fff6f6 0%, #fee7e7 100%);
+}
+
+.cs-tile-bg-blue {
+  background: linear-gradient(155deg, #f3f7ff 0%, #e1edff 100%);
+}
+
+.cs-tile-bg-slate {
+  background: linear-gradient(155deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.cs-tile-bg-green {
+  background: linear-gradient(155deg, #f2fdf5 0%, #dffbe7 100%);
+}
+
+.cs-tile-bg-indigo {
+  background: linear-gradient(155deg, #f4f6fc 0%, #e4eaf7 100%);
+}
+
+.cs-tile-bg-amber {
+  background: linear-gradient(155deg, #fffcf2 0%, #fef4d6 100%);
+}
+
+.cs-tile-bg-sky {
+  background: linear-gradient(155deg, #f2faff 0%, #e2f2fe 100%);
+}
+
+@media (max-width: 600px) {
+  .cs-floating-telemetry {
+    display: none;
+  }
+
+  .cs-photo-stage {
+    padding-top: 0;
+  }
+}

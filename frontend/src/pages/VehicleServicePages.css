@@ -1,0 +1,207 @@
+.cs-rto-filter-bar {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cs-rto-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px;
+  color: var(--cs-text-muted);
+}
+
+.cs-rto-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cs-rto-card {
+  padding: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.cs-rto-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-rto-code {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--cs-blue-600);
+}
+
+.cs-rto-card h3 {
+  margin-top: 6px;
+  font-size: 17px;
+}
+
+.cs-rto-state {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cs-text-secondary);
+}
+
+.cs-rto-addr {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--cs-text-muted);
+  line-height: 1.5;
+}
+
+.cs-rto-addr svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.cs-pay-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.cs-muted-text {
+  font-size: 14px;
+  color: var(--cs-text-muted);
+}
+
+.cs-channel-box {
+  display: grid;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+.cs-channel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cs-pay-assist-card {
+  display: grid;
+  gap: 14px;
+}
+
+.cs-pay-assist-card p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--cs-text-secondary);
+}
+
+.cs-pay-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--cs-text-muted);
+}
+
+.cs-pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.cs-ins-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cs-blue-600);
+}
+
+.cs-ins-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cs-ins-visual-card {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border-radius: 18px;
+  background-color: var(--cs-white);
+  border: 1px solid var(--cs-border);
+  box-shadow: var(--cs-shadow-xs);
+  transition: transform 160ms var(--cs-ease-out), border-color 160ms var(--cs-ease-out), box-shadow 160ms var(--cs-ease-out);
+}
+
+.cs-ins-visual-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cs-blue-500);
+  box-shadow: var(--cs-shadow-md);
+}
+
+.cs-ins-img-bay {
+  height: 98px;
+  border-radius: 13px;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cs-ins-bay-blue { background: radial-gradient(circle at 50% 45%, #f5f9ff 0%, #dceafe 100%); }
+.cs-ins-bay-green { background: radial-gradient(circle at 50% 45%, #f3fef7 0%, #dcfce7 100%); }
+.cs-ins-bay-slate { background: radial-gradient(circle at 50% 45%, #f8fafc 0%, #e2e8f0 100%); }
+.cs-ins-bay-red { background: radial-gradient(circle at 50% 45%, #fff7f7 0%, #fee2e2 100%); }
+
+.cs-ins-img-bay img {
+  width: 100%;
+  height: 82px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.cs-ins-visual-card h3 {
+  font-size: 16.5px;
+  color: var(--cs-navy-900);
+}
+
+.cs-ins-visual-card p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--cs-text-muted);
+}
+
+@media (max-width: 960px) {
+  .cs-rto-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cs-pay-grid,
+  .cs-rto-filter-bar,
+  .cs-ins-visual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .cs-ins-visual-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .cs-rto-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

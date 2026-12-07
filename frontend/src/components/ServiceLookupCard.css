@@ -1,0 +1,120 @@
+.cs-lookup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.cs-lookup-grid > .cs-panel {
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: var(--cs-shadow-md);
+}
+
+.cs-lookup-head {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cs-surface-subtle);
+}
+
+.cs-lookup-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 11px;
+  border-radius: var(--cs-radius-pill);
+  background-color: var(--cs-blue-50);
+  color: var(--cs-blue-700);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cs-lookup-head h2 {
+  font-size: 22px;
+}
+
+.cs-lookup-head p {
+  font-size: 14px;
+  color: var(--cs-text-muted);
+}
+
+.cs-lookup-result-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-lookup-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cs-border);
+  margin-bottom: 12px;
+}
+
+.cs-lookup-result-head h3 {
+  font-size: 18px;
+}
+
+.cs-lookup-placeholder {
+  flex: 1;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border-radius: 14px;
+  background-color: var(--cs-canvas);
+  border: 1px dashed var(--cs-border-strong);
+  color: var(--cs-text-muted);
+}
+
+.cs-lookup-placeholder svg {
+  color: var(--cs-blue-600);
+}
+
+.cs-lookup-placeholder strong {
+  color: var(--cs-navy-900);
+  font-size: 16px;
+}
+
+.cs-lookup-placeholder p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  max-width: 38ch;
+}
+
+.cs-lookup-schema-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 44ch;
+  margin-block: 4px;
+}
+
+.cs-lookup-schema-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--cs-white);
+  border: 1px solid var(--cs-border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cs-navy-800);
+}
+
+@media (max-width: 960px) {
+  .cs-lookup-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-lookup-grid > .cs-panel {
+    padding: 22px;
+  }
+}

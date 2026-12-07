@@ -1,0 +1,223 @@
+.cs-narrow-section {
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+.cs-empty-wrapper {
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+}
+
+.cs-empty-result-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.cs-mt-md {
+  margin-top: 16px;
+}
+
+.cs-mt-lg {
+  margin-top: 24px;
+}
+
+.cs-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cs-check-challan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.cs-challan-guide-card {
+  display: grid;
+  gap: 14px;
+  border-radius: 18px;
+}
+
+.cs-guide-visual-box {
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(155deg, #fff5f5 0%, #fee7e7 100%);
+  border: 1px solid #fad4d4;
+  display: flex;
+  justify-content: center;
+}
+
+.cs-guide-img {
+  width: 100%;
+  height: 128px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 88% 85% at 50% 52%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 85% at 50% 52%, #000 58%, transparent 100%);
+}
+
+.cs-status-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cs-challan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.cs-challan-list {
+  display: grid;
+  gap: 16px;
+}
+
+.cs-challan-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cs-border);
+  margin-bottom: 10px;
+}
+
+.cs-challan-label {
+  display: block;
+  font-size: 12px;
+  color: var(--cs-text-muted);
+}
+
+.cs-challan-card-head strong {
+  font-size: 19px;
+  color: var(--cs-navy-900);
+}
+
+.cs-challan-aside {
+  display: grid;
+  gap: 16px;
+}
+
+.cs-aside-list {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--cs-text-secondary);
+}
+
+.cs-aside-navy {
+  background-color: var(--cs-navy-900);
+  color: var(--cs-white);
+  display: grid;
+  gap: 12px;
+}
+
+.cs-aside-navy h3 {
+  color: var(--cs-white);
+}
+
+.cs-aside-navy p {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.cs-services-catalog-grid,
+.cs-legal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cs-catalog-card,
+.cs-legal-card {
+  padding: 24px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  box-shadow: var(--cs-shadow-xs);
+  transition: transform 160ms var(--cs-ease-out), border-color 160ms var(--cs-ease-out), box-shadow 160ms var(--cs-ease-out);
+}
+
+.cs-catalog-card:hover,
+.cs-legal-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--cs-blue-500);
+  box-shadow: var(--cs-shadow-md);
+}
+
+.cs-catalog-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--cs-radius-sm);
+  background-color: var(--cs-blue-50);
+  color: var(--cs-blue-600);
+}
+
+.cs-catalog-media-bay {
+  height: 112px;
+  border-radius: 13px;
+  background: radial-gradient(circle at 50% 45%, #f5f9ff 0%, #e4eefc 100%);
+  border: 1px solid #dbe7fa;
+  display: grid;
+  place-items: center;
+  padding: 6px 12px;
+  overflow: hidden;
+}
+
+.cs-catalog-thumb {
+  width: 100%;
+  height: 94px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 220ms var(--cs-ease-out);
+}
+
+.cs-catalog-card:hover .cs-catalog-thumb {
+  transform: scale(1.05);
+}
+
+.cs-catalog-card h3,
+.cs-legal-card h3 {
+  margin-top: 14px;
+  font-size: 17px;
+}
+
+.cs-catalog-card p,
+.cs-legal-card p {
+  margin-top: 7px;
+  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--cs-text-muted);
+}
+
+.cs-catalog-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cs-blue-600);
+}
+
+@media (max-width: 960px) {
+  .cs-check-challan-grid,
+  .cs-challan-layout,
+  .cs-services-catalog-grid,
+  .cs-legal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

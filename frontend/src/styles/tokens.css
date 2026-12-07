@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  /* Core Palette — Derived Directly From ChallanSEVA.org Logo (#06335C + #FE7812 + #038E3E) */
+  --cs-navy-950: #041e38;
+  --cs-navy-900: #06335c;
+  --cs-navy-800: #0c4478;
+  --cs-navy-700: #16558f;
+
+  /* Brand Saffron-Orange ("SE") */
+  --cs-saffron-600: #dc5b00;
+  --cs-saffron-500: #fe7812;
+  --cs-saffron-400: #ff943d;
+  --cs-saffron-100: #ffedd5;
+  --cs-saffron-50: #fff7ed;
+
+  /* Supporting Automotive Cobalt Blue */
+  --cs-blue-700: #0f4db8;
+  --cs-blue-600: #1d63ff;
+  --cs-blue-500: #3b82f6;
+  --cs-blue-100: #e5effd;
+  --cs-blue-50: #f3f7ff;
+
+  /* Brand Verification Emerald Green ("VA") */
+  --cs-green-700: #027031;
+  --cs-green-600: #038e3e;
+  --cs-green-500: #10b981;
+  --cs-green-100: #dcfce7;
+  --cs-green-50: #effcf4;
+
+  /* Urgent Challan & Alert Red */
+  --cs-red-700: #b91c1c;
+  --cs-red-600: #dc2626;
+  --cs-red-100: #fee2e2;
+  --cs-red-50: #fef2f2;
+
+  --cs-amber-700: #b45309;
+  --cs-amber-600: #d97706;
+  --cs-amber-100: #fef3c7;
+  --cs-amber-50: #fffbeb;
+
+  /* Neutral Canvas & Borders */
+  --cs-white: #ffffff;
+  --cs-canvas: #f7f9fc;
+  --cs-surface: #ffffff;
+  --cs-surface-subtle: #f1f5f9;
+  --cs-border: #e2e8f0;
+  --cs-border-strong: #cbd5e1;
+
+  /* Typography */
+  --cs-text-primary: #06213d;
+  --cs-text-secondary: #334155;
+  --cs-text-muted: #64748b;
+  --cs-text-inverse: #ffffff;
+
+  --cs-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --cs-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --cs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Radius (8pt rhythm) */
+  --cs-radius-sm: 8px;
+  --cs-radius-md: 12px;
+  --cs-radius-lg: 16px;
+  --cs-radius-xl: 22px;
+  --cs-radius-pill: 999px;
+
+  /* Elevation */
+  --cs-shadow-xs: 0 1px 2px rgba(6, 51, 92, 0.05);
+  --cs-shadow-sm: 0 2px 8px rgba(6, 51, 92, 0.06), 0 1px 2px rgba(6, 51, 92, 0.04);
+  --cs-shadow-md: 0 10px 28px rgba(6, 51, 92, 0.09), 0 2px 6px rgba(6, 51, 92, 0.04);
+  --cs-shadow-lg: 0 22px 48px rgba(6, 51, 92, 0.16);
+
+  /* Layout */
+  --cs-container-max: 1320px;
+  --cs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}

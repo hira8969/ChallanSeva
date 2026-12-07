@@ -1,0 +1,290 @@
+.cs-portal-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  background-color: var(--cs-canvas);
+}
+
+.cs-portal-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  background-color: var(--cs-navy-900);
+  color: var(--cs-white);
+  overflow-y: auto;
+}
+
+.cs-portal-brand-wrap {
+  display: grid;
+  gap: 10px;
+  padding: 4px 6px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cs-portal-brand {
+  text-decoration: none;
+}
+
+.cs-portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--cs-radius-pill);
+  background-color: rgba(29, 99, 255, 0.22);
+  color: #bfdbfe;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cs-portal-nav {
+  display: grid;
+  gap: 3px;
+  margin-top: 14px;
+}
+
+.cs-portal-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--cs-radius-sm);
+  color: rgba(255, 255, 255, 0.74);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 130ms var(--cs-ease-out), color 130ms var(--cs-ease-out);
+}
+
+.cs-portal-link svg {
+  flex: 0 0 auto;
+}
+
+.cs-portal-link:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--cs-white);
+}
+
+.cs-portal-link.active {
+  background: linear-gradient(90deg, rgba(254, 120, 18, 0.24) 0%, rgba(254, 120, 18, 0.1) 100%);
+  border-left: 3px solid var(--cs-saffron-500);
+  color: var(--cs-white);
+  font-weight: 600;
+}
+
+.cs-portal-sidebar-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  gap: 10px;
+}
+
+.cs-portal-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+}
+
+.cs-portal-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--cs-blue-600);
+  color: var(--cs-white);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cs-portal-user-meta {
+  min-width: 0;
+  display: grid;
+}
+
+.cs-portal-user-meta strong {
+  font-size: 13px;
+  color: var(--cs-white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-portal-user-meta small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-portal-signout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: var(--cs-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cs-portal-signout:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.cs-portal-main-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-portal-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 64px;
+  padding: 10px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid var(--cs-border);
+  backdrop-filter: blur(10px);
+}
+
+.cs-portal-role-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cs-text-muted);
+}
+
+.cs-portal-greeting {
+  font-size: 15px;
+  color: var(--cs-navy-900);
+}
+
+.cs-portal-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-portal-bell {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--cs-radius-sm);
+  border: 1px solid var(--cs-border);
+  background-color: var(--cs-white);
+  color: var(--cs-navy-900);
+}
+
+.cs-portal-content {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: 24px 28px 54px;
+}
+
+.cs-portal-welcome-strip {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #041e38 0%, #06335c 62%, #0c4478 100%);
+  color: var(--cs-white);
+  box-shadow: var(--cs-shadow-sm);
+}
+
+.cs-portal-welcome-strip::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #fe7812 0%, #ffffff 50%, #038e3e 100%);
+}
+
+.cs-portal-strip-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffb272;
+  letter-spacing: 0.03em;
+}
+
+.cs-portal-welcome-strip p {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.cs-portal-strip-pod {
+  width: 120px;
+  height: 52px;
+  border-radius: 12px;
+  padding: 4px 8px;
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e6f0ff 80%);
+  display: grid;
+  place-items: center;
+  flex: 0 0 120px;
+}
+
+.cs-portal-strip-img {
+  width: 100%;
+  height: 44px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 960px) {
+  .cs-portal-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-portal-sidebar {
+    position: relative;
+    height: auto;
+  }
+
+  .cs-portal-nav {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .cs-portal-link {
+    flex: 0 0 auto;
+  }
+
+  .cs-portal-content {
+    padding: 20px 16px 40px;
+  }
+
+  .cs-portal-topbar {
+    padding: 10px 16px;
+  }
+}
+

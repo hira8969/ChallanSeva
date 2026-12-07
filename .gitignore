@@ -1,0 +1,10 @@
+**/node_modules/
+**/dist/
+**/.expo/
+**/build/
+**/coverage/
+**/private-uploads/
+**/.env
+**/.env.*
+!**/.env.example
+*.log

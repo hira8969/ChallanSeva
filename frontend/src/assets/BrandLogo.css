@@ -1,0 +1,65 @@
+.cs-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  text-decoration: none;
+  line-height: 0;
+  overflow: visible;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), filter 280ms ease;
+}
+
+.cs-logo-img {
+  display: block;
+  width: auto;
+  height: 50px;
+  max-width: 100%;
+  object-fit: contain;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), filter 280ms ease;
+}
+
+.cs-logo:hover .cs-logo-img,
+.cs-navbar-brand:hover .cs-logo-img,
+.cs-footer-logo-link:hover .cs-logo-img {
+  transform: scale(1.055) translateY(-1px);
+  filter: drop-shadow(0 6px 14px rgba(6, 51, 92, 0.18));
+}
+
+.cs-logo-compact .cs-logo-img {
+  height: 38px;
+}
+
+/* Transparent white-lettering logo for dark navy surfaces (no white box) */
+.cs-logo-light {
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), filter 280ms ease;
+}
+
+.cs-logo-light:hover,
+.cs-footer-logo-link:hover .cs-logo-light {
+  transform: translateY(-2px) scale(1.04);
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+}
+
+.cs-logo-light .cs-logo-img {
+  height: 44px;
+}
+
+.cs-logo-light.cs-logo-compact {
+  padding: 0;
+  border-radius: 0;
+}
+
+.cs-logo-light.cs-logo-compact .cs-logo-img {
+  height: 34px;
+}
+
+@media (max-width: 640px) {
+  .cs-logo-img {
+    height: 38px;
+  }
+}

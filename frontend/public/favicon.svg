@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#06335C"/>
+  <!-- Stylized highway rising toward justice beam inspired by ChallanSEVA.org logo -->
+  <path d="M18 54C22 44 35 42 35 33C35 28 31 27 31 27" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M23 51.5C25.5 46 31 44 32.5 39" stroke="#FE7812" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <circle cx="32" cy="14" r="4.2" fill="#FFFFFF"/>
+  <path d="M16 20L32 25L48 20" stroke="#FE7812" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.5 29.5C12.5 29.5 16 33 19.5 29.5L16 20L12.5 29.5Z" fill="#FE7812"/>
+  <path d="M44.5 29.5C44.5 29.5 48 33 51.5 29.5L48 20L44.5 29.5Z" fill="#038E3E"/>
+</svg>
