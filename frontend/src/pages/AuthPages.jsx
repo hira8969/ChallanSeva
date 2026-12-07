@@ -26,7 +26,9 @@ function AuthShell({ eyebrow, title, subtitle, children }) {
             <Link to="/" className="cs-auth-back">
               <ArrowLeft size={15} /> Back to CHALAN SEVA.org
             </Link>
-            <BrandLogo variant="light" />
+            <Link to="/" aria-label="CHALAN SEVA.org Home">
+              <BrandLogo variant="light" />
+            </Link>
           </div>
 
           <div className="cs-auth-showcase-copy">
