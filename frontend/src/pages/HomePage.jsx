@@ -122,7 +122,7 @@ const WHY_CHOOSE = [
 const HOME_FAQS = [
   ['How does CHALAN SEVA.org fetch vehicle and challan details?', 'When you submit a registration, DL, or challan number with consent, our central API integration layer routes the query to configured authorized providers (such as VAHAN, e-Challan, or API Setu for Tax Receipts).'],
   ['Can I pay traffic challans through CHALAN SEVA.org?', 'You can review pending challans, follow official Parivahan or Virtual Court settlement links directly, or purchase separate CHALAN SEVA.org assistance & legal review services via verified checkout.'],
-  ['Is CHALAN SEVA.org affiliated with Parivahan, RTO, or Traffic Police?', 'No. CHALAN SEVA.org is an independent private automotive technology platform. Official transport and police authorities determine final RC and challan status.'],
+  ['Is CHALAN SEVA.org affiliated with Parivahan, RTO, or Traffic Police?', 'No. CHALAN SEVA.org is a partnership firm operating as an independent private automotive technology platform. Official transport and police authorities determine final RC and challan status.'],
   ['What happens if a third-party or government API is unconfigured?', 'CHALAN SEVA.org never generates simulated RC or challan records. If a provider is awaiting authorization or temporarily unavailable, the UI displays an honest status notice and support options.'],
 ]
 

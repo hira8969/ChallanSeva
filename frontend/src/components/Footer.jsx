@@ -80,7 +80,7 @@ export default function Footer() {
 
       <div className="cs-container cs-footer-bottom">
         <p className="cs-footer-legal-note">
-          CHALAN SEVA.org is an independent private automotive technology platform. We are not affiliated with any government authority, police department, transport authority (Parivahan / VAHAN / Sarathi), Virtual Court, or Lok Adalat. Authorized API integrations are invoked only with valid configuration and user consent. Official authorities determine final RC and challan status.
+          CHALAN SEVA.org (challanseva.org) is a partnership firm operating as an independent private automotive technology platform. We are not affiliated with any government authority, police department, transport authority (Parivahan / VAHAN / Sarathi), Virtual Court, or Lok Adalat. Authorized API integrations are invoked only with valid configuration and user consent. Official authorities determine final RC and challan status.
         </p>
         <div className="cs-footer-bottom-row">
           <span>

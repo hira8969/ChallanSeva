@@ -52,7 +52,7 @@ function renderReceiptHtml({ receiptNumber, invoiceNumber, issuedAt, customerNam
       </tbody>
     </table>
     <div class="note">
-      CHALAN SEVA.org is an independent private automotive services platform. This receipt reflects platform service or gateway transactions verified on our servers. Official government challan settlement receipts remain governed by the respective state traffic police / Parivahan authority.
+      CHALAN SEVA.org is a partnership firm operating as an independent private automotive services platform. This receipt reflects platform service or gateway transactions verified on our servers. Official government challan settlement receipts remain governed by the respective state traffic police / Parivahan authority.
     </div>
   </div>
 </body>

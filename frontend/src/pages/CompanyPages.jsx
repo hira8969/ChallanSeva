@@ -13,7 +13,7 @@ const FAQS = [
     category: 'General',
     items: [
       ['What is CHALAN SEVA.org?', 'CHALAN SEVA.org is an Indian automotive technology platform designed to help vehicle owners, fleet operators, and business partners verify vehicle compliance, check traffic challans, and access RTO services in one unified place.'],
-      ['Is CHALAN SEVA.org a government website?', 'No. CHALAN SEVA.org is an independent private technology platform. We are not affiliated with Parivahan, VAHAN, Sarathi, state traffic police, Virtual Court, or Lok Adalat.'],
+      ['Is CHALAN SEVA.org a government website?', 'No. CHALAN SEVA.org is a partnership firm operating as an independent private technology platform. We are not affiliated with Parivahan, VAHAN, Sarathi, state traffic police, Virtual Court, or Lok Adalat.'],
       ['What is your data privacy stance?', 'CHALAN SEVA.org displays only legally permitted fields returned by authorized APIs and protects account data using encryption, JWT authentication, and role-based access control.'],
     ],
   },
@@ -42,7 +42,7 @@ const FAQS = [
 const POLICIES = {
   'privacy-policy': {
     title: 'Privacy Policy',
-    intro: 'This Privacy Policy describes how CHALAN SEVA.org collects, processes, masks, and protects user, vehicle, and transaction data.',
+    intro: 'This Privacy Policy describes how CHALAN SEVA.org (a partnership firm) collects, processes, masks, and protects user, vehicle, and transaction data.',
     sections: [
       ['Information We Collect', ['Account details (name, email, mobile number, city/state), saved vehicle registration numbers, consent logs, uploaded case documents, and server-verified payment references.']],
       ['Authorized Data Handling', ['Vehicle and challan lookups require explicit consent and query only authorized third-party or government APIs. Sensitive personal fields are masked by default.']],
@@ -51,16 +51,16 @@ const POLICIES = {
   },
   terms: {
     title: 'Terms & Conditions',
-    intro: 'By accessing CHALAN SEVA.org, you agree to use the platform lawfully and in accordance with Indian Motor Vehicles regulations.',
+    intro: 'By accessing CHALAN SEVA.org (operated by a partnership firm), you agree to use the platform lawfully and in accordance with Indian Motor Vehicles regulations.',
     sections: [
-      ['Independent Platform', ['CHALAN SEVA.org is a private automotive services platform and not an agent of any government authority.']],
+      ['Independent Partnership Firm', ['CHALAN SEVA.org (challanseva.org) is a partnership firm operating as an independent private automotive services platform and not an agent of any government authority.']],
       ['Authorized Usage', ['Users may only verify vehicles they own or are legally authorized to inspect. Automated scraping or unauthorized data redistribution is prohibited.']],
       ['No Guaranteed Outcomes', ['Assistance requests and legal consultations do not guarantee challan cancellation, waiver, or reduction.']],
     ],
   },
   'refund-policy': {
     title: 'Refund Policy',
-    intro: 'This policy governs cancellations and refunds for CHALAN SEVA.org platform service fees.',
+    intro: 'This policy governs cancellations and refunds for platform service fees collected by CHALAN SEVA.org, a partnership firm.',
     sections: [
       ['Government Challan Fines', ['Challan penalties remitted directly to government portals or Virtual Courts are governed by state authorities and are non-refundable through CHALAN SEVA.org.']],
       ['Service Fee Refunds', ['Customers may submit a refund request for captured service orders before processing begins. Approved refunds are processed via Razorpay or Cashfree back to the original payment method.']],
@@ -68,22 +68,22 @@ const POLICIES = {
   },
   disclaimer: {
     title: 'Disclaimer',
-    intro: 'Please read this disclaimer before relying on data or services on CHALAN SEVA.org.',
+    intro: 'Please read this disclaimer before relying on data or services on CHALAN SEVA.org (a partnership firm).',
     sections: [
-      ['Non-Government Status', ['CHALAN SEVA.org is not affiliated with MoRTH, Parivahan, NIC, or any traffic police department.']],
+      ['Non-Government Status', ['CHALAN SEVA.org is a partnership firm operating as an independent private platform and is not affiliated with MoRTH, Parivahan, NIC, or any traffic police department.']],
       ['Data Accuracy', ['Displayed compliance fields reflect responses from authorized API providers at the timestamp retrieved. Official government records remain final.']],
     ],
   },
   'cookie-policy': {
     title: 'Cookie Policy',
-    intro: 'CHALAN SEVA.org uses essential strictly necessary HTTP-only cookies for authentication and security.',
+    intro: 'CHALAN SEVA.org (a partnership firm) uses essential strictly necessary HTTP-only cookies for authentication and security.',
     sections: [
       ['Session & Refresh Cookies', ['We set HTTP-only access and refresh cookies to authenticate protected portals securely. We do not sell cookie data for third-party ad tracking.']],
     ],
   },
   'service-delivery-policy': {
     title: 'Service Delivery Policy',
-    intro: 'CHALAN SEVA.org delivers digital vehicle reports, compliance verification, and assisted case workflows.',
+    intro: 'CHALAN SEVA.org (a partnership firm) delivers digital vehicle reports, compliance verification, and assisted case workflows.',
     sections: [
       ['Digital Delivery', ['Automated verifications display immediately upon provider response. Assisted cases and receipts are delivered directly in your online dashboard and registered email/SMS channels.']],
     ],
@@ -107,7 +107,7 @@ export function AboutPage() {
             Managing vehicle records in India often means hopping between fragmented portals for RC status, e-Challans, road tax receipts, PUC validity, insurance dates, and RTO offices. CHALAN SEVA.org brings these workflows into one fast, transparent automotive fintech platform.
           </p>
           <p>
-            We operate strictly as an independent private platform. Every vehicle, tax receipt, or challan query requires user consent and routes through modular, server-protected API adapters—ensuring zero unauthorized data scraping and zero fabricated records.
+            We operate strictly as a partnership firm and an independent private platform. Every vehicle, tax receipt, or challan query requires user consent and routes through modular, server-protected API adapters—ensuring zero unauthorized data scraping and zero fabricated records.
           </p>
           <div className="cs-about-showcase-card" aria-hidden="true">
             <img src={heroInsuranceImg} alt="Car and motorcycle protected by CHALAN SEVA.org shield" className="cs-about-showcase-img" />
