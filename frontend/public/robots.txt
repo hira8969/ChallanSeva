@@ -1,7 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /admin/dashboard
+Disallow: /admin/
+Disallow: /customer
+Disallow: /customer/
+Disallow: /agent
+Disallow: /agent/
 Disallow: /challan-details
 
-Sitemap: https://challanseva.org/sitemap.xml
+Sitemap: https://www.challanseva.org/sitemap.xml
