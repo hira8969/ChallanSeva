@@ -210,9 +210,6 @@ export default function HomePage() {
                     <span>Disputed</span>
                     <span>Court</span>
                   </div>
-                  <span className="cs-bento-circle-btn">
-                    <ArrowRight size={17} />
-                  </span>
                 </div>
                 <div className="cs-bento-visual-wrap">
                   <img
@@ -239,9 +236,6 @@ export default function HomePage() {
                   <p>
                     Fuel norms, registration validity, hypothecation &amp; blacklist flags.
                   </p>
-                  <span className="cs-bento-circle-btn">
-                    <ArrowRight size={17} />
-                  </span>
                 </div>
                 <div className="cs-bento-visual-wrap cs-bento-visual-compact">
                   <img
@@ -266,9 +260,6 @@ export default function HomePage() {
                   <span className="cs-bento-chip cs-chip-green">Compliance Trio</span>
                   <h3>Car &amp; Bike Insurance, PUC</h3>
                   <p>Policy expiry, emission PUCC &amp; commercial fitness dates.</p>
-                  <span className="cs-bento-circle-btn">
-                    <ArrowRight size={16} />
-                  </span>
                 </div>
                 <div className="cs-bento-visual-wrap cs-bento-visual-sm">
                   <img
@@ -293,9 +284,6 @@ export default function HomePage() {
                   <span className="cs-bento-chip cs-chip-blue">API Setu &amp; Tolls</span>
                   <h3>Road Tax &amp; FASTag</h3>
                   <p>Dedicated road tax receipt checks &amp; NETC tag status.</p>
-                  <span className="cs-bento-circle-btn">
-                    <ArrowRight size={16} />
-                  </span>
                 </div>
                 <div className="cs-bento-visual-wrap cs-bento-visual-sm">
                   <img
