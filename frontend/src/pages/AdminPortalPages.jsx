@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Activity, ArrowDownToLine, ArrowUpRight, CreditCard, Layers, RefreshCw, Search, Server, Settings, ShieldCheck,
+  Activity, ArrowDownToLine, CreditCard, Layers, RefreshCw, Search, Server, Settings, ShieldCheck,
   UserCheck, Users, WalletCards,
 } from 'lucide-react'
 import { ErrorMessage, LoadingState, StatCard, StatusBadge, SuccessMessage } from '../components/Feedback'
@@ -131,7 +131,6 @@ export function AdminDashboardPage() {
                   <strong>{item.label}</strong>
                   <span className="cs-muted-text">{item.desc}</span>
                 </span>
-                <ArrowUpRight size={15} className="cs-muted-text" />
               </Link>
             )
           })}

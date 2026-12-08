@@ -72,12 +72,31 @@
 .cs-nav-item:hover,
 .cs-nav-item.active,
 .cs-nav-item.open {
-  background-color: var(--cs-saffron-50);
+  background-color: var(--cs-blue-50);
   color: var(--cs-navy-900);
 }
 
 .cs-nav-item.active {
-  box-shadow: inset 0 -2px 0 var(--cs-saffron-500);
+  box-shadow: inset 0 -2px 0 var(--cs-blue-700);
+}
+
+.cs-nav-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--cs-navy-900);
+  background-color: var(--cs-blue-50);
+  border: 1px solid var(--cs-blue-100);
+  text-decoration: none;
+  transition: background-color 140ms var(--cs-ease-out), transform 100ms var(--cs-ease-out);
+}
+
+.cs-nav-search-btn:hover {
+  background-color: var(--cs-blue-100);
+  transform: translateY(-1px);
 }
 
 .cs-nav-dropdown {

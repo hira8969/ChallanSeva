@@ -15,7 +15,6 @@ const InsuranceInfoPage = lazy(() => import('../pages/VehicleServicePages').then
 const PucInfoPage = lazy(() => import('../pages/VehicleServicePages').then((m) => ({ default: m.PucInfoPage })))
 const FitnessCertificatePage = lazy(() => import('../pages/VehicleServicePages').then((m) => ({ default: m.FitnessCertificatePage })))
 const DrivingLicencePage = lazy(() => import('../pages/VehicleServicePages').then((m) => ({ default: m.DrivingLicencePage })))
-const RtoInfoPage = lazy(() => import('../pages/VehicleServicePages').then((m) => ({ default: m.RtoInfoPage })))
 const VehicleHistoryPage = lazy(() => import('../pages/VehicleServicePages').then((m) => ({ default: m.VehicleHistoryPage })))
 const FastagServicesPage = lazy(() => import('../pages/VehicleServicePages').then((m) => ({ default: m.FastagServicesPage })))
 const PayChallanPage = lazy(() => import('../pages/VehicleServicePages').then((m) => ({ default: m.PayChallanPage })))
@@ -124,7 +123,6 @@ export default function AppRoutes() {
         <Route path="/puc-information" element={<Public><PucInfoPage /></Public>} />
         <Route path="/fitness-certificate" element={<Public><FitnessCertificatePage /></Public>} />
         <Route path="/driving-licence" element={<Public><DrivingLicencePage /></Public>} />
-        <Route path="/rto-information" element={<Public><RtoInfoPage /></Public>} />
         <Route path="/vehicle-history" element={<Public><VehicleHistoryPage /></Public>} />
         <Route path="/fastag-services" element={<Public><FastagServicesPage /></Public>} />
         <Route path="/contact" element={<Public><ContactPage /></Public>} />

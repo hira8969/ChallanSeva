@@ -35,7 +35,6 @@ export default function Footer() {
         <div>
           <h3>RTO &amp; Compliance</h3>
           <ul>
-            <li><Link to="/rto-information">RTO Information</Link></li>
             <li><Link to="/vehicle-tax-verification">Vehicle Tax Verification</Link></li>
             <li><Link to="/puc-information">PUC Information</Link></li>
             <li><Link to="/fitness-certificate">Fitness Certificate</Link></li>

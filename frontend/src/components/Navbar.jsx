@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ChevronDown, LayoutDashboard, MapPin, Menu, UserPlus, X } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, MapPin, Menu, Search, UserPlus, X } from 'lucide-react'
 import BrandLogo from '../assets/BrandLogo'
 import { useAuth } from '../context/AuthContext'
 import './Navbar.css'
@@ -30,9 +30,8 @@ const NAV_GROUPS = [
   },
   {
     label: 'RTO Services',
-    to: '/rto-information',
+    to: '/vehicle-tax-verification',
     items: [
-      { label: 'RTO Information', to: '/rto-information', desc: 'Search Indian RTO office codes & addresses' },
       { label: 'Vehicle Tax Verification', to: '/vehicle-tax-verification', desc: 'API Setu tax receipt verification' },
       { label: 'Fitness Certificate', to: '/fitness-certificate', desc: 'Commercial & private fitness validity' },
       { label: 'Driving Licence Services', to: '/driving-licence', desc: 'DL verification & licence assistance' },
@@ -153,10 +152,13 @@ export default function Navbar() {
           </nav>
 
           <div className="cs-navbar-actions">
-            <Link to="/rto-information" className="cs-region-pill cs-hide-md" title="Pan-India RTO Directory">
+            <Link to="/check-challan" className="cs-icon-btn cs-nav-search-btn" title="Quick Challan Search" aria-label="Search Challan">
+              <Search size={17} />
+            </Link>
+            <span className="cs-region-pill cs-hide-md" title="Pan-India Services">
               <MapPin size={14} />
               <span>India</span>
-            </Link>
+            </span>
 
             {user ? (
               <Link to={roleDashboard(user.role)} className="cs-btn cs-btn-navy cs-btn-sm">

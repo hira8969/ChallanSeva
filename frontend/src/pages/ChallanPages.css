@@ -212,11 +212,137 @@
   color: var(--cs-blue-600);
 }
 
+.cs-challan-trust-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background-color: var(--cs-blue-50);
+  border: 1px solid var(--cs-blue-100);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cs-navy-900);
+}
+
+.cs-challan-trust-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-challan-extra {
+  padding-top: 0;
+}
+
+.cs-section-head-center {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.cs-section-head-center h2 {
+  font-size: 26px;
+}
+
+.cs-section-head-center p {
+  margin-top: 6px;
+  color: var(--cs-text-muted);
+  font-size: 14.5px;
+}
+
+.cs-why-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cs-why-mini-card {
+  padding: 20px;
+}
+
+.cs-why-mini-card h3 {
+  margin-top: 12px;
+  font-size: 15.5px;
+}
+
+.cs-why-mini-card p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--cs-text-muted);
+}
+
+.cs-steps-panel {
+  margin-top: 24px;
+  padding: 26px;
+}
+
+.cs-steps-panel h3 {
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+.cs-steps-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cs-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cs-step-num {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: var(--cs-blue-700);
+  color: var(--cs-white);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cs-step-item strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--cs-navy-900);
+}
+
+.cs-step-item p {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cs-text-muted);
+}
+
+.cs-legal-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.cs-legal-cta-panel {
+  display: grid;
+  gap: 14px;
+  border-radius: 18px;
+}
+
 @media (max-width: 960px) {
   .cs-check-challan-grid,
   .cs-challan-layout,
   .cs-services-catalog-grid,
-  .cs-legal-grid {
+  .cs-legal-grid,
+  .cs-legal-split,
+  .cs-why-mini-grid,
+  .cs-steps-3col {
     grid-template-columns: 1fr;
   }
 }

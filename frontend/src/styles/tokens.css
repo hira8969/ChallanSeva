@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@500;600;700;800&family=Poppins:wght@600;700;800&display=swap');
 
 :root {
-  /* Core Palette — Derived Directly From ChallanSEVA.org Logo (#06335C + #FE7812 + #038E3E) */
-  --cs-navy-950: #041e38;
-  --cs-navy-900: #06335c;
-  --cs-navy-800: #0c4478;
+  /* Reference Core Palette — Navy + Royal Blue + Success Green + Tricolor Accents */
+  --cs-navy-950: #031d38;
+  --cs-navy-900: #082b50;
+  --cs-navy-800: #0c3d70;
   --cs-navy-700: #16558f;
 
   /* Brand Saffron-Orange ("SE") */
@@ -14,17 +14,17 @@
   --cs-saffron-100: #ffedd5;
   --cs-saffron-50: #fff7ed;
 
-  /* Supporting Automotive Cobalt Blue */
-  --cs-blue-700: #0f4db8;
-  --cs-blue-600: #1d63ff;
+  /* Royal & Accent Blue */
+  --cs-blue-700: #0755b8;
+  --cs-blue-600: #1675e8;
   --cs-blue-500: #3b82f6;
-  --cs-blue-100: #e5effd;
-  --cs-blue-50: #f3f7ff;
+  --cs-blue-100: #dbeafe;
+  --cs-blue-50: #eaf3ff;
 
-  /* Brand Verification Emerald Green ("VA") */
-  --cs-green-700: #027031;
-  --cs-green-600: #038e3e;
-  --cs-green-500: #10b981;
+  /* Success Emerald Green ("VA") */
+  --cs-green-700: #107a39;
+  --cs-green-600: #159447;
+  --cs-green-500: #16a34a;
   --cs-green-100: #dcfce7;
   --cs-green-50: #effcf4;
 
@@ -41,20 +41,20 @@
 
   /* Neutral Canvas & Borders */
   --cs-white: #ffffff;
-  --cs-canvas: #f7f9fc;
+  --cs-canvas: #f4f8fd;
   --cs-surface: #ffffff;
-  --cs-surface-subtle: #f1f5f9;
-  --cs-border: #e2e8f0;
+  --cs-surface-subtle: #eaf3ff;
+  --cs-border: #dce6f2;
   --cs-border-strong: #cbd5e1;
 
   /* Typography */
-  --cs-text-primary: #06213d;
+  --cs-text-primary: #082b50;
   --cs-text-secondary: #334155;
   --cs-text-muted: #64748b;
   --cs-text-inverse: #ffffff;
 
-  --cs-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-  --cs-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --cs-font-display: 'Poppins', 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+  --cs-font-sans: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
   --cs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Spacing & Radius (8pt rhythm) */
@@ -65,10 +65,10 @@
   --cs-radius-pill: 999px;
 
   /* Elevation */
-  --cs-shadow-xs: 0 1px 2px rgba(6, 51, 92, 0.05);
-  --cs-shadow-sm: 0 2px 8px rgba(6, 51, 92, 0.06), 0 1px 2px rgba(6, 51, 92, 0.04);
-  --cs-shadow-md: 0 10px 28px rgba(6, 51, 92, 0.09), 0 2px 6px rgba(6, 51, 92, 0.04);
-  --cs-shadow-lg: 0 22px 48px rgba(6, 51, 92, 0.16);
+  --cs-shadow-xs: 0 1px 2px rgba(8, 43, 80, 0.05);
+  --cs-shadow-sm: 0 2px 10px rgba(8, 43, 80, 0.06), 0 1px 2px rgba(8, 43, 80, 0.04);
+  --cs-shadow-md: 0 10px 28px rgba(8, 43, 80, 0.09), 0 2px 6px rgba(8, 43, 80, 0.04);
+  --cs-shadow-lg: 0 22px 48px rgba(3, 29, 56, 0.16);
 
   /* Layout */
   --cs-container-max: 1320px;

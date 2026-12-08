@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Eye, Mail, MapPin, Phone, ShieldCheck, Target } from 'lucide-react'
+import { ArrowRight, Eye, Mail, MapPin, Phone, Search, ShieldCheck, Target } from 'lucide-react'
 import heroInsuranceImg from '../assets/hero-insurance.jpg'
 import api, { getErrorMessage } from '../services/api'
 import { usePublicConfig } from '../context/ConfigContext'
@@ -14,26 +14,52 @@ const FAQS = [
     items: [
       ['What is CHALAN SEVA.org?', 'CHALAN SEVA.org is an Indian automotive technology platform designed to help vehicle owners, fleet operators, and business partners verify vehicle compliance, check traffic challans, and access RTO services in one unified place.'],
       ['Is CHALAN SEVA.org a government website?', 'No. CHALAN SEVA.org is a partnership firm operating as an independent private technology platform. We are not affiliated with Parivahan, VAHAN, Sarathi, state traffic police, Virtual Court, or Lok Adalat.'],
-      ['What is your data privacy stance?', 'CHALAN SEVA.org displays only legally permitted fields returned by authorized APIs and protects account data using encryption, JWT authentication, and role-based access control.'],
+      ['Which states are supported?', 'Vehicle registration lookups, RTO directories, and e-Challan discovery workflows cover Pan-India states and union territories wherever authorized providers are configured.'],
     ],
   },
   {
-    category: 'Vehicle Information & RC',
+    category: 'Check Challan',
     items: [
+      ['How do I check my traffic challan?', 'Enter your vehicle registration number, driving licence number, or challan number on the Check Challan page, confirm user consent, and view authorized provider results.'],
       ['Which vehicle details can I verify?', 'Depending on authorized provider availability, you can check vehicle class, maker/model, fuel type, registration date, RTO authority, RC validity, insurance validity, PUC validity, and fitness validity.'],
-      ['Why is a vehicle tax check separate?', 'Our Vehicle Tax Verification module connects strictly to the documented API Setu Vehicle Tax Receipt endpoint solely for tax receipt verification, never as a challan search or payment tool.'],
     ],
   },
   {
-    category: 'Challan & Payments',
+    category: 'Payment',
     items: [
       ['How are challan payments handled?', 'Official government challan amounts can be settled directly via authorized Parivahan or Virtual Court portals. CHALAN SEVA.org professional assistance and service orders use server-verified Razorpay or Cashfree checkouts.'],
       ['Are service fees refundable?', 'Service fee refunds follow our Refund Policy. Government penalties paid directly to state authorities cannot be refunded by CHALAN SEVA.org.'],
     ],
   },
   {
-    category: 'Business / Agent Portal',
+    category: 'Legal Assistance',
     items: [
+      ['What legal assistance services do you offer?', 'We provide guided assistance for understanding traffic notices, preparing contestation documentation, Virtual Court orientation, and Lok Adalat readiness.'],
+      ['Do you guarantee challan cancellation?', 'No. Availability depends on jurisdiction, case eligibility, and applicable law. Official traffic authorities and courts determine final outcomes.'],
+    ],
+  },
+  {
+    category: 'Challan Contestation',
+    items: [
+      ['Can I contest an incorrect camera challan?', 'Yes. You can submit an assistance case from your customer dashboard with supporting photos or documents for structured contestation guidance.'],
+    ],
+  },
+  {
+    category: 'Virtual Court',
+    items: [
+      ['How does Virtual Court assistance work?', 'We help you organize required challan notices, vehicle documents, and procedural steps for eligible Virtual Court matters.'],
+    ],
+  },
+  {
+    category: 'Lok Adalat',
+    items: [
+      ['When can I use Lok Adalat support?', 'Eligible pending traffic citations scheduled for Lok Adalat sessions can be prepared in advance with document checklists through our support desk.'],
+    ],
+  },
+  {
+    category: 'Account & Privacy',
+    items: [
+      ['Is my personal data safe?', 'Yes. CHALAN SEVA.org displays only legally permitted fields returned by authorized APIs and protects account data using bcrypt hashing, HTTP-only JWT cookies, and role-based access control.'],
       ['Who can join the Agent Partner Portal?', 'RTO consultants, dealerships, fleet managers, and legal support desks can register for an Agent Partner account. Admin approval is required before partner operations unlock.'],
     ],
   },
@@ -131,9 +157,17 @@ export function AboutPage() {
           </article>
           <article className="cs-panel">
             <span className="cs-catalog-icon"><ShieldCheck size={20} /></span>
-            <h3>Enterprise Integrity</h3>
-            <p>Strict API scoping, masked personal records, signed payment verification, and full audit trails across all portals.</p>
+            <h3>Our Values</h3>
+            <p>Transparency · Reliability · User-First · Legal Compliance — strict API scoping, masked personal records, signed payment verification, and full audit trails.</p>
           </article>
+          <div className="cs-action-row">
+            <Link to="/check-challan" className="cs-btn cs-btn-primary">
+              Check Your Challan <ArrowRight size={15} />
+            </Link>
+            <Link to="/services" className="cs-btn cs-btn-secondary">
+              Explore Services
+            </Link>
+          </div>
         </div>
       </section>
     </>
@@ -143,49 +177,76 @@ export function AboutPage() {
 export function FaqPage() {
   usePageTitle('FAQs')
   const [activeCategory, setActiveCategory] = useState(FAQS[0].category)
+  const [query, setQuery] = useState('')
   const [openIdx, setOpenIdx] = useState(0)
   const selected = FAQS.find((f) => f.category === activeCategory) || FAQS[0]
+  const qLower = query.trim().toLowerCase()
+  const visibleItems = qLower
+    ? FAQS.flatMap((g) => g.items).filter(([q, a]) => q.toLowerCase().includes(qLower) || a.toLowerCase().includes(qLower))
+    : selected.items
 
   return (
     <>
       <PageHero
         eyebrow="Help Center"
         title="Frequently Asked Questions"
-        subtitle="Answers covering vehicle info lookups, traffic challans, API Setu tax checks, payments, and partner accounts."
+        subtitle="Find answers to common questions about traffic challans, payments, legal assistance, and vehicle compliance."
         breadcrumbs={['FAQs']}
       />
-      <section className="cs-container cs-section cs-faq-page-grid">
-        <aside className="cs-faq-cats" aria-label="FAQ categories">
-          {FAQS.map((group) => (
-            <button
-              key={group.category}
-              type="button"
-              className={activeCategory === group.category ? 'active' : ''}
-              onClick={() => {
-                setActiveCategory(group.category)
-                setOpenIdx(0)
-              }}
-            >
-              {group.category}
-            </button>
-          ))}
-        </aside>
+      <section className="cs-container cs-section">
+        <div className="cs-faq-search-bar">
+          <Search size={18} />
+          <input
+            type="search"
+            className="cs-faq-search-input"
+            placeholder="Search questions (e.g. challan, payment, Lok Adalat, privacy)…"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setOpenIdx(0)
+            }}
+            aria-label="Search FAQs"
+          />
+        </div>
 
-        <div className="cs-faq-stack">
-          {selected.items.map(([q, a], idx) => (
-            <article className="cs-faq-card" key={q}>
+        <div className="cs-faq-page-grid">
+          <aside className="cs-faq-cats" aria-label="FAQ categories">
+            {FAQS.map((group) => (
               <button
+                key={group.category}
                 type="button"
-                className="cs-faq-trigger"
-                aria-expanded={openIdx === idx}
-                onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)}
+                className={!qLower && activeCategory === group.category ? 'active' : ''}
+                onClick={() => {
+                  setQuery('')
+                  setActiveCategory(group.category)
+                  setOpenIdx(0)
+                }}
               >
-                <span>{q}</span>
-                <span aria-hidden="true">{openIdx === idx ? '−' : '+'}</span>
+                {group.category}
               </button>
-              {openIdx === idx && <p className="cs-faq-answer">{a}</p>}
-            </article>
-          ))}
+            ))}
+          </aside>
+
+          <div className="cs-faq-stack">
+            {visibleItems.length ? visibleItems.map(([q, a], idx) => (
+              <article className="cs-faq-card" key={q}>
+                <button
+                  type="button"
+                  className="cs-faq-trigger"
+                  aria-expanded={openIdx === idx}
+                  onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)}
+                >
+                  <span>{q}</span>
+                  <span aria-hidden="true">{openIdx === idx ? '−' : '+'}</span>
+                </button>
+                {openIdx === idx && <p className="cs-faq-answer">{a}</p>}
+              </article>
+            )) : (
+              <div className="cs-panel">
+                <p className="cs-muted-text">No matching FAQ questions found for &ldquo;{query}&rdquo;.</p>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </>
@@ -259,7 +320,7 @@ export function ContactPage() {
             <div><strong>Coverage</strong><span>Pan-India Vehicle &amp; RTO Support</span></div>
           </div>
           {whatsappNumber && (
-            <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="cs-btn cs-btn-navy cs-btn-full">
+            <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="cs-btn cs-btn-emerald cs-btn-full">
               Chat on WhatsApp
             </a>
           )}

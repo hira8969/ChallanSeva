@@ -13,29 +13,35 @@ import { formatDateTime } from '../utils/formatters'
 import './ChallanPages.css'
 
 const SERVICE_CATALOG = [
-  { title: 'Challan Check', description: 'Look up traffic challan details linked to a vehicle, licence, or challan number.', to: '/check-challan', icon: Search, thumb: heroChallanImg },
-  { title: 'Pay Challan & Guidance', description: 'Access official settlement portals or book guided challan resolution assistance.', to: '/pay-challan', icon: CreditCard, thumb: tilePayImg },
-  { title: 'Legal Assistance', description: 'Professional guidance for understanding and responding to traffic challan matters.', to: '/legal-assistance', icon: Scale },
-  { title: 'Vehicle RC Verification', description: 'Check RC status, validity, fuel type, and registration authority.', to: '/rc-information', icon: FileCheck2, thumb: heroSuvImg },
-  { title: 'Insurance, PUC & Two-Wheeler Cover', description: 'Verify car & bike motor policy expiry, emission PUCC, and compliance.', to: '/insurance-information', icon: ShieldCheck, thumb: heroInsuranceImg },
-  { title: 'Vehicle Tax Receipt (API Setu)', description: 'Verify road tax receipts through dedicated API Setu tax receipt verification.', to: '/vehicle-tax-verification', icon: ShieldCheck, thumb: tileHistoryImg },
-  { title: 'Virtual Court & Lok Adalat Support', description: 'Understand procedures and prepare documentation for eligible court matters.', to: '/legal-assistance', icon: Gavel },
-  { title: 'RTO & Driving Licence Services', description: 'Browse RTO codes and verify driving licence records for bikes & cars.', to: '/rto-information', icon: Landmark, thumb: heroBikeImg },
+  { title: 'Check Challan', description: 'Instantly check your traffic challan status from authorized sources.', to: '/check-challan', cta: 'Check Now', icon: Search, thumb: heroChallanImg },
+  { title: 'Pay Challan', description: 'Access official settlement portals or guided payment options.', to: '/pay-challan', cta: 'Pay Now', icon: CreditCard, thumb: tilePayImg },
+  { title: 'Legal Assistance', description: 'Get expert help for challan disputes, notices, and legal queries.', to: '/legal-assistance', cta: 'Get Help', icon: Scale },
+  { title: 'Challan Contestation', description: 'Assistance in contesting erroneous or unfair camera citations.', to: '/legal-assistance', cta: 'Learn More', icon: ShieldAlert },
+  { title: 'Virtual Court Assistance', description: 'Step-by-step guidance for Virtual Court proceedings and filings.', to: '/legal-assistance', cta: 'Learn More', icon: Gavel },
+  { title: 'Lok Adalat Support', description: 'Document preparation and guidance for eligible Lok Adalat settlements.', to: '/legal-assistance', cta: 'Learn More', icon: Landmark },
+  { title: 'Traffic Rules Guidance', description: 'Understand Indian Motor Vehicles Act rules, penalties, and rights.', to: '/faq', cta: 'Read Guide', icon: BookOpen },
+  { title: 'Corporate & Fleet Services', description: 'Bulk challan tracking and compliance desk for businesses and fleets.', to: '/agent/register', cta: 'Partner Desk', icon: Building2, thumb: heroSuvImg },
+  { title: 'State-wise Information', description: 'Check vehicle compliance, tax, and challan records across Indian states.', to: '/vehicle-lookup', cta: 'Check Vehicle', icon: FileCheck2, thumb: heroBikeImg },
 ]
 
 export function CheckChallanPage() {
-  usePageTitle('Check Traffic Challan')
+  usePageTitle('Check Your Challan')
   return (
     <>
       <PageHero
         eyebrow="Traffic Challan Discovery"
-        title="Check Traffic Challan Status Online"
-        subtitle="Enter a vehicle registration number, challan number, or driving licence number to query authorized e-Challan providers."
-        breadcrumbs={['Check Traffic Challan']}
+        title="Check Your Challan"
+        subtitle="Get instant details of your traffic challan from configured authorized sources using your Vehicle Number, Driving Licence, or Challan Number."
+        breadcrumbs={['Check Challan']}
       />
       <section className="cs-container cs-section cs-check-challan-grid">
         <div>
           <ChallanForm />
+          <div className="cs-challan-trust-bar">
+            <span><ShieldCheck size={15} /> 100% Secure</span>
+            <span><Landmark size={15} /> Authorized Data</span>
+            <span><CheckCircle2 size={15} /> Instant Results</span>
+          </div>
         </div>
         <aside className="cs-challan-aside">
           <div className="cs-panel cs-challan-guide-card">
@@ -62,6 +68,62 @@ export function CheckChallanPage() {
             </span>
           </div>
         </aside>
+      </section>
+
+      <section className="cs-container cs-section cs-challan-extra">
+        <div className="cs-section-head-center">
+          <h2>Why Choose CHALAN SEVA.org?</h2>
+          <p>Consent-gated lookups, transparent status reporting, and Pan-India coverage.</p>
+        </div>
+        <div className="cs-why-mini-grid">
+          <div className="cs-card cs-why-mini-card">
+            <span className="cs-catalog-icon"><Landmark size={18} /></span>
+            <h3>Real-Time Authorized Data</h3>
+            <p>Queries route directly through configured official and authorized API adapters.</p>
+          </div>
+          <div className="cs-card cs-why-mini-card">
+            <span className="cs-catalog-icon"><ShieldCheck size={18} /></span>
+            <h3>Secure &amp; Private</h3>
+            <p>Explicit consent checks and automatic masking keep personal fields protected.</p>
+          </div>
+          <div className="cs-card cs-why-mini-card">
+            <span className="cs-catalog-icon"><Search size={18} /></span>
+            <h3>Instant Results</h3>
+            <p>View normalized violation sections, fine amounts, and payment status in seconds.</p>
+          </div>
+          <div className="cs-card cs-why-mini-card">
+            <span className="cs-catalog-icon"><Building2 size={18} /></span>
+            <h3>Multi-State Support</h3>
+            <p>Check e-Challans and RTO jurisdictions across Indian states and UTs.</p>
+          </div>
+        </div>
+
+        <div className="cs-panel cs-steps-panel">
+          <h3>How It Works</h3>
+          <div className="cs-steps-3col">
+            <div className="cs-step-item">
+              <span className="cs-step-num">1</span>
+              <div>
+                <strong>Enter Details</strong>
+                <p>Enter your vehicle number, driving licence, or challan number.</p>
+              </div>
+            </div>
+            <div className="cs-step-item">
+              <span className="cs-step-num">2</span>
+              <div>
+                <strong>View Challan</strong>
+                <p>Inspect complete challan details, violation section, and status.</p>
+              </div>
+            </div>
+            <div className="cs-step-item">
+              <span className="cs-step-num">3</span>
+              <div>
+                <strong>Pay or Take Action</strong>
+                <p>Proceed to official settlement portals or request legal assistance.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </>
   )
@@ -210,7 +272,7 @@ export function ServicesPage() {
                 )}
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
-                <span className="cs-catalog-link">Open Service <ArrowRight size={14} /></span>
+                <span className="cs-catalog-link">{item.cta || 'Open Service'} <ArrowRight size={14} /></span>
               </Link>
             )
           })}
@@ -229,38 +291,64 @@ export function LegalAssistancePage() {
   const items = [
     [ShieldAlert, 'Challan Contestation', 'Guidance on challenging erroneous camera challans or incorrect vehicle citations.'],
     [FileCheck2, 'Legal Notice Support', 'Assistance understanding traffic notices and preparing timely documentation.'],
-    [BookOpen, 'Traffic Law Consultation', 'Clear explanation of Motor Vehicles Act provisions, penalties, and rights.'],
-    [Gavel, 'Virtual Court Guidance', 'Step-by-step orientation on Virtual Court proceedings for eligible citations.'],
-    [Landmark, 'Lok Adalat Assistance', 'Help organizing documents and preparing for scheduled Lok Adalat sessions.'],
-    [Building2, 'Fleet Compliance Desk', 'Dedicated resolution workflows for logistics, taxi, and corporate fleets.'],
+    [Gavel, 'Court Representation', 'Guidance and preparation for traffic court matters in eligible jurisdictions.'],
+    [BookOpen, 'Expert Consultation', 'Clear explanation of Motor Vehicles Act provisions, penalties, and rights.'],
+  ]
+  const supportStrip = [
+    [Gavel, 'Virtual Court Guidance', 'Step-by-step orientation for online proceedings'],
+    [Landmark, 'Lok Adalat Support', 'Document readiness for Lok Adalat sessions'],
+    [CheckCircle2, 'Case Status Tracking', 'Real-time updates inside your dashboard'],
+    [FileCheck2, 'Document Assistance', 'Secure PDF & photo evidence uploads'],
   ]
 
   return (
     <>
       <PageHero
         eyebrow="Legal & Contestation Desk"
-        title="Legal Assistance for Traffic Challan Matters"
-        subtitle="Submit an assistance request, upload supporting evidence securely, and track every stage from your customer dashboard."
+        title="Legal Assistance for Traffic Challans"
+        subtitle="Get expert guidance to contest unfair challans, prepare court documents, and track every case from your dashboard."
         breadcrumbs={['Legal Assistance']}
-      >
-        <div className="cs-action-row cs-mt-md">
-          <Link to="/customer/cases/new" className="cs-btn cs-btn-primary">
-            Request Legal Assistance <ArrowRight size={16} />
-          </Link>
-          <Link to="/contact" className="cs-btn cs-btn-secondary">
-            Ask Support Team
-          </Link>
-        </div>
-      </PageHero>
+      />
 
       <section className="cs-container cs-section">
-        <div className="cs-legal-grid">
-          {items.map(([Icon, title, text]) => (
-            <article className="cs-card cs-legal-card" key={title}>
-              <span className="cs-catalog-icon"><Icon size={20} /></span>
+        <div className="cs-legal-split">
+          <div className="cs-legal-grid">
+            {items.map(([Icon, title, text]) => (
+              <article className="cs-card cs-legal-card" key={title}>
+                <span className="cs-catalog-icon"><Icon size={20} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+
+          <aside className="cs-panel cs-legal-cta-panel">
+            <h3>Need Legal Help?</h3>
+            <p>Submit a trackable case with your challan details and get structured guidance.</p>
+            <ul className="cs-aside-list">
+              <li>Experienced Legal Support Desk</li>
+              <li>Pan-India Jurisdiction Guidance</li>
+              <li>Online &amp; Virtual Court Orientation</li>
+              <li>Transparent Process &amp; Fee Split</li>
+            </ul>
+            <div className="cs-action-row">
+              <Link to="/customer/cases/new" className="cs-btn cs-btn-primary cs-btn-full">
+                Consult Now <ArrowRight size={16} />
+              </Link>
+              <Link to="/contact" className="cs-btn cs-btn-secondary cs-btn-full">
+                Ask Support Team
+              </Link>
+            </div>
+          </aside>
+        </div>
+
+        <div className="cs-why-mini-grid cs-mt-lg">
+          {supportStrip.map(([Icon, title, desc]) => (
+            <div className="cs-card cs-why-mini-card" key={title}>
+              <span className="cs-catalog-icon"><Icon size={18} /></span>
               <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
+              <p>{desc}</p>
+            </div>
           ))}
         </div>
 

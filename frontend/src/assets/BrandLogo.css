@@ -3,6 +3,7 @@
   display: inline-flex;
   align-items: center;
   max-width: 100%;
+  cursor: pointer;
   text-decoration: none;
   line-height: 0;
   overflow: visible;

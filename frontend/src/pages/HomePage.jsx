@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowRight, ArrowUpRight, Building2, Check, ClipboardCheck,
+  ArrowRight, Building2, Check, ClipboardCheck,
   CreditCard, FileBadge2, Headphones, History, IdCard, Leaf,
   LockKeyhole, Minus, ReceiptText, Scale, SearchCheck, ShieldCheck,
   Sparkles, Tag, Zap,
@@ -49,7 +49,6 @@ const ALL_SERVICES = [
   { title: 'Vehicle Tax', cat: 'rto', desc: 'Dedicated road tax receipt verification powered strictly by API Setu.', to: '/vehicle-tax-verification', icon: ReceiptText, tag: 'API Setu', tone: 'navy' },
   { title: 'Fitness Certificate', cat: 'rto', desc: 'Check commercial or 15-year vehicle fitness validity dates before renewal.', to: '/fitness-certificate', icon: ClipboardCheck, tag: 'Fitness', tone: 'amber' },
   { title: 'Driving Licence', cat: 'rto', desc: 'Verify Sarathi DL validity, authorized vehicle classes, and RTO office details.', to: '/driving-licence', icon: IdCard, thumb: heroBikeImg, tag: 'Sarathi', tone: 'blue' },
-  { title: 'RTO Information', cat: 'rto', desc: 'Explore Indian RTO office codes, physical addresses, and state jurisdictions.', to: '/rto-information', icon: Building2, tag: 'Directory', tone: 'navy' },
   { title: 'Vehicle History', cat: 'vehicle', desc: 'Pre-owned ownership transfers, hypothecation flag & blacklist checks.', to: '/vehicle-history', icon: History, thumb: tileHistoryImg, tag: 'Pre-Owned', tone: 'amber' },
   { title: 'FASTag Services', cat: 'rto', desc: 'Check NETC FASTag active or blacklist tag status & issuer bank details.', to: '/fastag-services', icon: Zap, thumb: heroFastagImg, tag: 'NETC', tone: 'blue' },
   { title: 'Legal Assistance', cat: 'challan', desc: 'Contestation preparation, Lok Adalat guidance & Virtual Court case desk.', to: '/legal-assistance', icon: Scale, tag: 'Advisory', tone: 'navy' },
@@ -378,9 +377,6 @@ export default function HomePage() {
                     <div className="cs-svc-card-body">
                       <div className="cs-svc-body-top">
                         <span className={`cs-svc-tag-pill cs-pill-${svc.tone}`}>{svc.tag}</span>
-                        <span className="cs-svc-arrow-circle" aria-hidden="true">
-                          <ArrowUpRight size={14} />
-                        </span>
                       </div>
                       <h3>{svc.title}</h3>
                       <p>{svc.desc}</p>
