@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('node:crypto');
 const { requireDatabase } = require('../config/db');
 const { requireAuth, requireRoles } = require('../middleware/auth');
+const { requireObjectId } = require('../middleware/validate');
 const Service = require('../models/Service');
 const ServiceOrder = require('../models/ServiceOrder');
 const config = require('../config/env');
@@ -78,7 +79,7 @@ router.post('/', requireRoles('customer', 'agent'), asyncHandler(async (req, res
   res.status(201).json({ order });
 }));
 
-router.get('/:id', asyncHandler(async (req, res) => {
+router.get('/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const filter = { _id: req.params.id };
   if (!['admin', 'super_admin'].includes(req.user.role)) filter.user = req.user._id;
   const order = await ServiceOrder.findOne(filter).populate('payment').lean();

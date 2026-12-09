@@ -1,6 +1,7 @@
 const express = require('express');
 const { requireDatabase } = require('../config/db');
 const { requireAuth, requireRoles } = require('../middleware/auth');
+const { requireObjectId } = require('../middleware/validate');
 const Vehicle = require('../models/Vehicle');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
@@ -29,7 +30,7 @@ router.post('/', asyncHandler(async (req, res) => {
   res.status(201).json({ vehicle });
 }));
 
-router.delete('/:id', asyncHandler(async (req, res) => {
+router.delete('/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const vehicle = await Vehicle.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
   if (!vehicle) throw new AppError(404, 'VEHICLE_NOT_FOUND', 'Vehicle not found.');
   await recordAudit({ actor: req.user, action: 'vehicle.deleted', entityType: 'vehicle', entityId: vehicle._id, req });

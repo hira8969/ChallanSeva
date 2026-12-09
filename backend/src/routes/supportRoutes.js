@@ -2,7 +2,7 @@ const express = require('express');
 const crypto = require('node:crypto');
 const { requireDatabase } = require('../config/db');
 const { requireAuth, requireRoles } = require('../middleware/auth');
-const { validate } = require('../middleware/validate');
+const { validate, requireObjectId } = require('../middleware/validate');
 const { supportTicketSchema } = require('../validators/schemas');
 const SupportTicket = require('../models/SupportTicket');
 const AppError = require('../utils/AppError');
@@ -20,7 +20,9 @@ function makeTicketNumber() {
 
 router.get('/', asyncHandler(async (req, res) => {
   const filter = ['admin', 'super_admin'].includes(req.user.role) ? {} : { user: req.user._id };
-  if (req.query.status) filter.status = req.query.status;
+  if (typeof req.query.status === 'string' && ['open', 'in_progress', 'waiting_customer', 'resolved', 'closed'].includes(req.query.status)) {
+    filter.status = req.query.status;
+  }
   const tickets = await SupportTicket.find(filter)
     .populate('user', 'name email phone role')
     .populate('assignedTo', 'name email')
@@ -46,7 +48,7 @@ router.post('/', validate(supportTicketSchema), asyncHandler(async (req, res) =>
   res.status(201).json({ ticket });
 }));
 
-router.get('/:id', asyncHandler(async (req, res) => {
+router.get('/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const filter = { _id: req.params.id };
   if (!['admin', 'super_admin'].includes(req.user.role)) filter.user = req.user._id;
   const ticket = await SupportTicket.findOne(filter)
@@ -57,7 +59,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ ticket });
 }));
 
-router.post('/:id/reply', asyncHandler(async (req, res) => {
+router.post('/:id/reply', requireObjectId('id'), asyncHandler(async (req, res) => {
   const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
   if (!message || message.length > 2000) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Enter a reply message up to 2,000 characters.');
@@ -89,7 +91,7 @@ router.post('/:id/reply', asyncHandler(async (req, res) => {
   res.status(201).json({ ticket });
 }));
 
-router.patch('/:id/status', requireRoles('admin', 'super_admin'), asyncHandler(async (req, res) => {
+router.patch('/:id/status', requireRoles('admin', 'super_admin'), requireObjectId('id'), asyncHandler(async (req, res) => {
   const { status, priority } = req.body || {};
   const ticket = await SupportTicket.findById(req.params.id);
   if (!ticket) throw new AppError(404, 'TICKET_NOT_FOUND', 'Support ticket not found.');

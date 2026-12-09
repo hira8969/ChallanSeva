@@ -2,6 +2,8 @@ const express = require('express');
 const crypto = require('node:crypto');
 const { requireDatabase } = require('../config/db');
 const { requireAuth, requireRoles } = require('../middleware/auth');
+const { requireObjectId } = require('../middleware/validate');
+const { paymentLimiter } = require('../middleware/rateLimiters');
 const Payment = require('../models/Payment');
 const Service = require('../models/Service');
 const ServiceOrder = require('../models/ServiceOrder');
@@ -22,19 +24,35 @@ const { DEFAULT_SERVICES } = require('../services/catalogSeedService');
 const router = express.Router();
 
 async function settleCapturedPayment(payment, gatewayPaymentId) {
-  payment.paymentId = gatewayPaymentId || payment.paymentId;
-  payment.gatewayStatus = 'captured';
-  payment.status = 'captured';
-  payment.verifiedAt = new Date();
-  if (!payment.invoiceNumber) {
-    payment.invoiceNumber = `INV-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-  }
-  await payment.save();
+  const invoiceNumber =
+    payment.invoiceNumber ||
+    `INV-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
-  if (payment.serviceOrder) {
+  const locked = await Payment.findOneAndUpdate(
+    { _id: payment._id, status: { $ne: 'captured' } },
+    {
+      $set: {
+        paymentId: gatewayPaymentId || payment.paymentId,
+        gatewayStatus: 'captured',
+        status: 'captured',
+        verifiedAt: new Date(),
+        invoiceNumber,
+      },
+    },
+    { new: true },
+  );
+  if (!locked) return;
+
+  payment.paymentId = locked.paymentId;
+  payment.gatewayStatus = locked.gatewayStatus;
+  payment.status = locked.status;
+  payment.verifiedAt = locked.verifiedAt;
+  payment.invoiceNumber = locked.invoiceNumber;
+
+  if (locked.serviceOrder) {
     const order = await ServiceOrder.findByIdAndUpdate(
-      payment.serviceOrder,
-      { $set: { status: 'paid', payment: payment._id } },
+      locked.serviceOrder,
+      { $set: { status: 'paid', payment: locked._id } },
       { new: true },
     );
 
@@ -42,35 +60,41 @@ async function settleCapturedPayment(payment, gatewayPaymentId) {
       const agent = await Agent.findById(order.agent);
       if (agent && agent.approvalStatus === 'approved') {
         const rate = Number(agent.commissionRatePercent || 12);
-        const commissionAmountPaisa = Math.round((payment.amountPaisa * rate) / 100);
-        const existingCommission = await Commission.findOne({ serviceOrder: order._id });
-        if (!existingCommission && commissionAmountPaisa > 0) {
-          await Commission.create({
-            agent: agent._id,
-            user: agent.user,
-            serviceOrder: order._id,
-            payment: payment._id,
-            grossAmountPaisa: payment.amountPaisa,
-            commissionRatePercent: rate,
-            commissionAmountPaisa,
-            status: 'credited',
-            settledAt: new Date(),
-          });
-          await AgentWallet.findOneAndUpdate(
-            { agent: agent._id },
-            {
-              $inc: { availableBalancePaisa: commissionAmountPaisa, totalEarnedPaisa: commissionAmountPaisa },
-              $push: {
-                transactions: {
-                  type: 'credit',
-                  amountPaisa: commissionAmountPaisa,
-                  description: `Commission (${rate}%) for order ${order.orderNumber}`,
-                  referenceId: order.orderNumber,
-                  status: 'completed',
+        const commissionAmountPaisa = Math.round((locked.amountPaisa * rate) / 100);
+        if (commissionAmountPaisa > 0) {
+          const existingCommission = await Commission.findOne({ serviceOrder: order._id });
+          if (!existingCommission) {
+            try {
+              await Commission.create({
+                agent: agent._id,
+                user: agent.user,
+                serviceOrder: order._id,
+                payment: locked._id,
+                grossAmountPaisa: locked.amountPaisa,
+                commissionRatePercent: rate,
+                commissionAmountPaisa,
+                status: 'credited',
+                settledAt: new Date(),
+              });
+              await AgentWallet.findOneAndUpdate(
+                { agent: agent._id },
+                {
+                  $inc: { availableBalancePaisa: commissionAmountPaisa, totalEarnedPaisa: commissionAmountPaisa },
+                  $push: {
+                    transactions: {
+                      type: 'credit',
+                      amountPaisa: commissionAmountPaisa,
+                      description: `Commission (${rate}%) for order ${order.orderNumber}`,
+                      referenceId: order.orderNumber,
+                      status: 'completed',
+                    },
+                  },
                 },
-              },
-            },
-          );
+              );
+            } catch (err) {
+              if (err?.code !== 11000) throw err;
+            }
+          }
         }
       }
     }
@@ -83,7 +107,7 @@ router.get('/', requireDatabase, requireAuth, asyncHandler(async (req, res) => {
   res.json({ payments });
 }));
 
-router.post('/order', requireDatabase, requireAuth, requireRoles('customer', 'agent'), asyncHandler(async (req, res) => {
+router.post('/order', paymentLimiter, requireDatabase, requireAuth, requireRoles('customer', 'agent'), asyncHandler(async (req, res) => {
   const { serviceKey, serviceOrderId, gateway: requestedGateway } = req.body || {};
 
   let linkedOrder = null;
@@ -177,7 +201,7 @@ router.post('/order', requireDatabase, requireAuth, requireRoles('customer', 'ag
   }
 }));
 
-router.post('/verify', requireDatabase, requireAuth, requireRoles('customer', 'agent'), asyncHandler(async (req, res) => {
+router.post('/verify', paymentLimiter, requireDatabase, requireAuth, requireRoles('customer', 'agent'), asyncHandler(async (req, res) => {
   const { orderId, paymentId, signature } = req.body || {};
   if (typeof orderId !== 'string' || typeof paymentId !== 'string') {
     throw new AppError(400, 'VALIDATION_ERROR', 'Payment verification details are incomplete.');
@@ -218,7 +242,7 @@ router.post('/verify', requireDatabase, requireAuth, requireRoles('customer', 'a
   res.json({ payment, verified: true });
 }));
 
-router.get('/:id/receipt', requireDatabase, requireAuth, asyncHandler(async (req, res) => {
+router.get('/:id/receipt', requireDatabase, requireAuth, requireObjectId('id'), asyncHandler(async (req, res) => {
   const filter = { _id: req.params.id };
   if (!['admin', 'super_admin'].includes(req.user.role)) filter.user = req.user._id;
   const payment = await Payment.findOne(filter).populate('user', 'name email phone').populate('serviceOrder').lean();
@@ -243,13 +267,16 @@ router.get('/:id/receipt', requireDatabase, requireAuth, asyncHandler(async (req
   };
 
   if (req.query.format === 'html') {
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline';");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
     res.type('text/html').send(renderReceiptHtml(receiptData));
     return;
   }
   res.json({ receipt: receiptData });
 }));
 
-router.post('/:id/refund-request', requireDatabase, requireAuth, asyncHandler(async (req, res) => {
+router.post('/:id/refund-request', paymentLimiter, requireDatabase, requireAuth, requireObjectId('id'), asyncHandler(async (req, res) => {
   const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
   if (reason.length < 5 || reason.length > 500) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Provide a reason for your refund request (5-500 characters).');
@@ -382,11 +409,19 @@ router.post('/webhook/cashfree', requireDatabase, asyncHandler(async (req, res) 
   if (!gateway.verifyCashfreeWebhookSignature(rawBody, timestamp, signature)) {
     throw new AppError(400, 'WEBHOOK_SIGNATURE_INVALID', 'Cashfree webhook signature is invalid.');
   }
+  const tsNum = Number(timestamp);
+  if (Number.isFinite(tsNum)) {
+    const tsMs = tsNum > 1e12 ? tsNum : tsNum * 1000;
+    if (Math.abs(Date.now() - tsMs) > 15 * 60 * 1000) {
+      throw new AppError(400, 'WEBHOOK_TIMESTAMP_STALE', 'Cashfree webhook timestamp is outside the valid window.');
+    }
+  }
 
   let payload;
   try { payload = JSON.parse(rawBody.toString('utf8')); } catch { throw new AppError(400, 'WEBHOOK_INVALID_JSON', 'Webhook body is invalid.'); }
   const orderId = payload?.data?.order?.order_id;
-  const cfPaymentId = payload?.data?.payment?.cf_payment_id;
+  const paymentEntity = payload?.data?.payment;
+  const cfPaymentId = paymentEntity?.cf_payment_id;
   const eventType = payload?.type || 'CASHFREE_EVENT';
   const eventId = `cf_${eventType}_${orderId || ''}_${cfPaymentId || timestamp}`;
 
@@ -401,9 +436,15 @@ router.post('/webhook/cashfree', requireDatabase, asyncHandler(async (req, res) 
   try {
     if (orderId) {
       const payment = await Payment.findOne({ orderId, gateway: 'cashfree' });
-      if (payment) {
+      const webhookAmountPaisa = Math.round(Number(paymentEntity?.payment_amount || 0) * 100);
+      const webhookCurrency = String(paymentEntity?.payment_currency || 'INR').toUpperCase();
+      if (payment && !['refund_pending', 'refunded'].includes(payment.status)) {
         if (eventType === 'PAYMENT_SUCCESS_WEBHOOK') {
-          await settleCapturedPayment(payment, String(cfPaymentId || ''));
+          if (webhookAmountPaisa === payment.amountPaisa && webhookCurrency === payment.currency) {
+            await settleCapturedPayment(payment, String(cfPaymentId || ''));
+          } else {
+            throw new AppError(400, 'PAYMENT_DETAILS_MISMATCH', 'Cashfree webhook payment amount or currency mismatch.');
+          }
         } else if (eventType === 'PAYMENT_FAILED_WEBHOOK' && payment.status !== 'captured') {
           payment.status = 'failed';
           payment.gatewayStatus = 'FAILED';

@@ -24,16 +24,20 @@ function publicUser(user) {
   };
 }
 
+const JWT_ISSUER = 'challanseva.org';
+const JWT_AUDIENCE = 'challanseva-clients';
+
 function createTokens(user, userAgent = '') {
+  const tokenVersion = Number(user.tokenVersion || 0);
   const accessToken = jwt.sign(
-    { sub: String(user._id), role: user.role, type: 'access' },
+    { sub: String(user._id), role: user.role, type: 'access', tokenVersion },
     config.jwtSecret,
-    { expiresIn: config.jwtExpiresIn },
+    { algorithm: 'HS256', issuer: JWT_ISSUER, audience: JWT_AUDIENCE, expiresIn: config.jwtExpiresIn },
   );
   const refreshToken = jwt.sign(
-    { sub: String(user._id), jti: crypto.randomUUID(), type: 'refresh' },
+    { sub: String(user._id), jti: crypto.randomUUID(), type: 'refresh', tokenVersion },
     config.jwtRefreshSecret,
-    { expiresIn: config.jwtRefreshExpiresIn },
+    { algorithm: 'HS256', issuer: JWT_ISSUER, audience: JWT_AUDIENCE, expiresIn: config.jwtRefreshExpiresIn },
   );
   const refreshEntry = {
     tokenHash: hashToken(refreshToken),
@@ -78,6 +82,8 @@ function clearSessionCookies(res) {
 }
 
 module.exports = {
+  JWT_ISSUER,
+  JWT_AUDIENCE,
   hashToken,
   generateOtpCode,
   publicUser,

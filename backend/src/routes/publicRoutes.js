@@ -19,6 +19,7 @@ const provider = require('../services/challanProvider');
 const { getOfficialPaymentChannel } = require('../integrations/challanPaymentAdapter');
 const { privateUploadDirectory, uploadToCloudinary } = require('../services/storageService');
 const { DEFAULT_SERVICES } = require('../services/catalogSeedService');
+const { verifyUploadedFileSignature, safeDownloadFilename } = require('../utils/fileSecurity');
 
 const router = express.Router();
 
@@ -102,11 +103,16 @@ router.post('/contact', contactLimiter, requireDatabase, contactUpload.single('f
       throw new AppError(400, 'VALIDATION_ERROR', 'Tell us how we can help (at least 10 characters).');
     }
 
+    if (req.file && !(await verifyUploadedFileSignature(req.file))) {
+      throw new AppError(400, 'INVALID_FILE_SIGNATURE', 'The uploaded file content does not match an allowed PDF, JPG, or PNG document.');
+    }
+
     let cloudAsset = null;
     if (req.file && config.cloudinaryConfigured) {
       cloudAsset = await uploadToCloudinary({ filePath: req.file.path, originalName: req.file.originalname, folder: 'chalanseva/enquiries' }).catch(() => null);
     }
 
+    const safeAttachmentName = req.file ? safeDownloadFilename(req.file.originalname) : undefined;
     const lead = await Lead.create({
       name: name.trim(),
       mobile: phone,
@@ -116,7 +122,7 @@ router.post('/contact', contactLimiter, requireDatabase, contactUpload.single('f
       vehicleNumber: typeof vehicleNumber === 'string' ? vehicleNumber.trim().toUpperCase().slice(0, 20) : undefined,
       challanNumber: typeof challanNumber === 'string' ? challanNumber.trim().slice(0, 80) : undefined,
       attachment: req.file ? {
-        originalName: path.basename(req.file.originalname).slice(0, 255),
+        originalName: safeAttachmentName,
         storedName: req.file.filename,
         contentType: req.file.mimetype,
         size: req.file.size,
@@ -210,7 +216,7 @@ router.post('/challans/search', lookupLimiter, requireDatabase, optionalAuth, as
   }
 }));
 
-router.post('/challans/payment-channel', asyncHandler(async (req, res) => {
+router.post('/challans/payment-channel', lookupLimiter, asyncHandler(async (req, res) => {
   const { challanNumber, vehicleNumber, state } = req.body || {};
   const channel = await getOfficialPaymentChannel({ challanNumber, vehicleNumber, state });
   res.json(channel);

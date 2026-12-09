@@ -4,8 +4,8 @@ const bcrypt = require('bcryptjs');
 const path = require('node:path');
 const { requireDatabase } = require('../config/db');
 const { requireAuth, requireRoles } = require('../middleware/auth');
-const { authLimiter } = require('../middleware/rateLimiters');
-const { validate } = require('../middleware/validate');
+const { authLimiter, registerLimiter } = require('../middleware/rateLimiters');
+const { validate, requireObjectId } = require('../middleware/validate');
 const { agentRegisterSchema } = require('../validators/schemas');
 const User = require('../models/User');
 const Agent = require('../models/Agent');
@@ -20,6 +20,7 @@ const Lead = require('../models/Lead');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { recordAudit } = require('../utils/audit');
+const { safeDownloadFilename, resolveSafeUploadPath } = require('../utils/fileSecurity');
 const { privateUploadDirectory } = require('../services/storageService');
 const { publicUser, createTokens, attachSessionCookies } = require('../services/authTokenService');
 const { DEFAULT_SERVICES } = require('../services/catalogSeedService');
@@ -29,7 +30,7 @@ const router = express.Router();
 const normalizePhone = (value = '') => String(value).replace(/[\s()-]/g, '');
 
 // Public Agent / Business Partner Registration
-router.post('/register', authLimiter, requireDatabase, validate(agentRegisterSchema), asyncHandler(async (req, res) => {
+router.post('/register', registerLimiter, requireDatabase, validate(agentRegisterSchema), asyncHandler(async (req, res) => {
   const { name, email, phone, password, businessName, businessType, gstNumber, panNumber, city, state, address } = req.body;
   const normalizedEmail = email.toLowerCase();
   if (await User.exists({ email: normalizedEmail })) {
@@ -181,7 +182,7 @@ router.post('/customers', requireApprovedAgent, asyncHandler(async (req, res) =>
   res.status(201).json({ customer });
 }));
 
-router.delete('/customers/:id', requireApprovedAgent, asyncHandler(async (req, res) => {
+router.delete('/customers/:id', requireApprovedAgent, requireObjectId('id'), asyncHandler(async (req, res) => {
   const deleted = await AgentCustomer.findOneAndDelete({ _id: req.params.id, agent: req.agent._id });
   if (!deleted) throw new AppError(404, 'CUSTOMER_NOT_FOUND', 'Customer not found.');
   res.json({ ok: true });
@@ -265,22 +266,29 @@ router.post('/wallet/payout-request', requireApprovedAgent, asyncHandler(async (
     throw new AppError(400, 'VALIDATION_ERROR', 'Minimum payout withdrawal request is ₹100.');
   }
 
-  const wallet = await AgentWallet.findOne({ agent: req.agent._id });
-  if (!wallet || wallet.availableBalancePaisa < amountPaisa) {
+  const referenceId = `PAYOUT-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+  const wallet = await AgentWallet.findOneAndUpdate(
+    { agent: req.agent._id, availableBalancePaisa: { $gte: amountPaisa } },
+    {
+      $inc: { availableBalancePaisa: -amountPaisa, pendingBalancePaisa: amountPaisa },
+      $push: {
+        transactions: {
+          $each: [{
+            type: 'payout',
+            amountPaisa,
+            description: 'Partner payout withdrawal requested',
+            referenceId,
+            status: 'pending',
+          }],
+          $position: 0,
+        },
+      },
+    },
+    { new: true },
+  );
+  if (!wallet) {
     throw new AppError(400, 'INSUFFICIENT_BALANCE', 'Insufficient available wallet balance.');
   }
-
-  const referenceId = `PAYOUT-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
-  wallet.availableBalancePaisa -= amountPaisa;
-  wallet.pendingBalancePaisa += amountPaisa;
-  wallet.transactions.unshift({
-    type: 'payout',
-    amountPaisa,
-    description: 'Partner payout withdrawal requested',
-    referenceId,
-    status: 'pending',
-  });
-  await wallet.save();
 
   await recordAudit({ actor: req.user, action: 'agent_wallet.payout_requested', entityType: 'agent_wallet', entityId: wallet._id, metadata: { amountPaisa, referenceId }, req });
   res.status(201).json({ wallet, referenceId });
@@ -307,16 +315,18 @@ router.get('/leads', asyncHandler(async (req, res) => {
   res.json({ leads });
 }));
 
-router.get('/leads/:id/attachment', asyncHandler(async (req, res) => {
+router.get('/leads/:id/attachment', requireObjectId('id'), asyncHandler(async (req, res) => {
   const lead = await Lead.findOne({ _id: req.params.id, assignedAgent: req.user._id }).select('+attachment.storedName');
   if (!lead?.attachment?.storedName) throw new AppError(404, 'ATTACHMENT_NOT_FOUND', 'This enquiry has no attachment.');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', 'sandbox');
   res.type(lead.attachment.contentType).download(
-    path.join(privateUploadDirectory, path.basename(lead.attachment.storedName)),
-    lead.attachment.originalName,
+    resolveSafeUploadPath(privateUploadDirectory, lead.attachment.storedName),
+    safeDownloadFilename(lead.attachment.originalName),
   );
 }));
 
-router.patch('/leads/:id', asyncHandler(async (req, res) => {
+router.patch('/leads/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const lead = await Lead.findOne({ _id: req.params.id, assignedAgent: req.user._id });
   if (!lead) throw new AppError(404, 'LEAD_NOT_FOUND', 'Assigned lead not found.');
   if (req.body?.status && ['new', 'contacted', 'under_review', 'resolved', 'closed'].includes(req.body.status)) lead.status = req.body.status;

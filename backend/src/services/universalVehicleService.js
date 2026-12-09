@@ -19,6 +19,19 @@ const { verifyTax } = require('./vehicleTaxService');
 const { verifyFastag } = require('./fastagService');
 
 const memoryOtpStore = new Map();
+const MAX_MEMORY_OTP_ENTRIES = 1000;
+
+function setMemoryOtpEntry(key, entry) {
+  const now = Date.now();
+  for (const [k, v] of memoryOtpStore.entries()) {
+    if (v.expiresAt <= now) memoryOtpStore.delete(k);
+  }
+  if (memoryOtpStore.size >= MAX_MEMORY_OTP_ENTRIES) {
+    const oldestKey = memoryOtpStore.keys().next().value;
+    if (oldestKey) memoryOtpStore.delete(oldestKey);
+  }
+  memoryOtpStore.set(key, entry);
+}
 
 function normalizeIndianPhone(value) {
   const cleaned = String(value || '').replace(/[\s()-]/g, '').trim();
@@ -64,7 +77,7 @@ async function requestLookupOtp({ registrationNumber, phone }) {
       expiresAt,
     });
   } else {
-    memoryOtpStore.set(`${parsed.normalized}:${normalizedPhone}`, {
+    setMemoryOtpEntry(`${parsed.normalized}:${normalizedPhone}`, {
       otpHash,
       attempts: 0,
       verified: false,
@@ -209,7 +222,7 @@ async function verifyFirebaseLookupToken({ registrationNumber, phone, idToken })
       expiresAt,
     });
   } else {
-    memoryOtpStore.set(`${parsed.normalized}:${normalizedPhone}`, {
+    setMemoryOtpEntry(`${parsed.normalized}:${normalizedPhone}`, {
       otpHash: hashToken(`firebase:${payload.sub}`),
       attempts: 0,
       verified: true,

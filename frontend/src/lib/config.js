@@ -4,7 +4,7 @@ import api from "./api";
 const ConfigContext = createContext({ config: null });
 
 const DEFAULTS = {
-  whatsapp_number: "919000000000",
+  whatsapp_number: "917377875557",
   support_email: "support@challanseva.org",
   support_phone: "+91 90000 00000",
   challan_api_configured: false,
@@ -26,6 +26,6 @@ export function useConfig() {
 }
 
 export function buildWhatsAppLink(number, message) {
-  const n = (number || "919000000000").replace(/[^0-9]/g, "");
+  const n = (number || "917377875557").replace(/[^0-9]/g, "");
   return `https://wa.me/${n}?text=${encodeURIComponent(message || "")}`;
 }

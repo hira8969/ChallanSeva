@@ -6,6 +6,12 @@ const config = require('./config/env');
 const { isDatabaseReady } = require('./config/db');
 const { requestContext } = require('./middleware/requestContext');
 const { mongoSanitize } = require('./middleware/sanitize');
+const {
+  scannerAndMethodGuard,
+  hostHeaderGuard,
+  enforceJsonContentType,
+  csrfOriginGuard,
+} = require('./middleware/securityGuards');
 const { apiLimiter } = require('./middleware/rateLimiters');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const publicRoutes = require('./routes/publicRoutes');
@@ -26,7 +32,27 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(requestContext);
-app.use(helmet());
+app.use(scannerAndMethodGuard);
+app.use(hostHeaderGuard);
+app.use(enforceJsonContentType);
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  },
+  crossOriginResourcePolicy: { policy: 'same-site' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  permittedCrossDomainPolicies: { permittedPolicies: 'none' },
+  dnsPrefetchControl: { allow: false },
+  hsts: config.isProduction ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
+}));
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Pragma', 'no-cache');
+  next();
+});
 app.use(cors({
   credentials: true,
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
@@ -43,6 +69,7 @@ app.use('/api/payments/webhook', express.raw({ type: 'application/json', limit: 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 app.use(mongoSanitize);
+app.use(csrfOriginGuard);
 
 app.get('/', (_req, res) => res.json({ success: true, service: 'CHALAN SEVA.org API' }));
 app.get('/api/health', (_req, res) => {

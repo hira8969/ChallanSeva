@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const APIRequestLog = require('../models/APIRequestLog');
 const AppError = require('../utils/AppError');
 const { maskString } = require('../utils/masking');
+const { isSafeExternalHttpsUrl } = require('../utils/fileSecurity');
 
 const rateBuckets = new Map();
 
@@ -72,6 +73,10 @@ async function executeProviderRequest({
       errorMessage: unavailableMessage,
     });
     throw new AppError(503, unavailableCode, unavailableMessage);
+  }
+
+  if (!isSafeExternalHttpsUrl(url)) {
+    throw new AppError(400, 'UNSAFE_PROVIDER_URL', 'External provider URL must be a valid public HTTPS endpoint.');
   }
 
   try {

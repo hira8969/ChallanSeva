@@ -94,5 +94,5 @@ module.exports = {
   serviceFees,
   supportEmail: process.env.SUPPORT_EMAIL || '',
   supportPhone: process.env.SUPPORT_PHONE || '',
-  whatsappNumber: process.env.WHATSAPP_BUSINESS_NUMBER || '',
+  whatsappNumber: process.env.WHATSAPP_BUSINESS_NUMBER || '917377875557',
 };

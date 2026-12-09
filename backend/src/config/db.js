@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 const config = require('./env');
 
+mongoose.set('strictQuery', true);
+mongoose.set('sanitizeFilter', true);
+
 async function connectDatabase() {
   if (!config.mongoUri) {
     console.warn('[database] MONGODB_URI is not configured; database routes will report unavailable.');

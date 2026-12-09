@@ -14,6 +14,13 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+});
+
 const otpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 6,
@@ -28,6 +35,13 @@ const lookupLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const paymentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 25,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+});
+
 const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 10,
@@ -38,8 +52,9 @@ const contactLimiter = rateLimit({
 module.exports = {
   apiLimiter,
   authLimiter,
+  registerLimiter,
   otpLimiter,
   lookupLimiter,
+  paymentLimiter,
   contactLimiter,
 };
-

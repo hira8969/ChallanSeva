@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const AppError = require('../utils/AppError');
 
 function validate(schema, source = 'body') {
@@ -13,5 +14,17 @@ function validate(schema, source = 'body') {
   };
 }
 
-module.exports = { validate };
+function requireObjectId(...paramNames) {
+  const keys = paramNames.length ? paramNames : ['id'];
+  return (req, _res, next) => {
+    for (const key of keys) {
+      const val = req.params?.[key];
+      if (!val || !mongoose.isValidObjectId(val)) {
+        return next(new AppError(400, 'INVALID_ID', 'The requested record identifier is invalid.'));
+      }
+    }
+    return next();
+  };
+}
 
+module.exports = { validate, requireObjectId };

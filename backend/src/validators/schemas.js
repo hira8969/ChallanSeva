@@ -2,12 +2,19 @@ const { z } = require('zod');
 
 const phoneRegex = /^\+?[0-9\s()-]{10,20}$/;
 const vehicleRegex = /^[A-Za-z0-9\s-]{5,25}$/;
+const strongPasswordSchema = z
+  .string()
+  .min(10, 'Use a password with at least 10 characters.')
+  .max(128)
+  .regex(/[a-z]/, 'Password must include at least one lowercase letter.')
+  .regex(/[A-Z]/, 'Password must include at least one uppercase letter.')
+  .regex(/[0-9]/, 'Password must include at least one number.');
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, 'Enter your full name.').max(100),
   email: z.string().trim().email('Enter a valid email address.').max(254),
   phone: z.string().trim().regex(phoneRegex, 'Enter a valid mobile number.'),
-  password: z.string().min(10, 'Use a password with at least 10 characters.').max(128),
+  password: strongPasswordSchema,
   city: z.string().trim().max(80).optional(),
   state: z.string().trim().max(80).optional(),
 });
@@ -35,7 +42,7 @@ const forgotPasswordSchema = z.object({
 
 const resetPasswordSchema = z.object({
   token: z.string().trim().min(20, 'Reset token is invalid.').max(200),
-  newPassword: z.string().min(10, 'Use a password with at least 10 characters.').max(128),
+  newPassword: strongPasswordSchema,
 });
 
 const profileUpdateSchema = z.object({
@@ -81,7 +88,7 @@ const agentRegisterSchema = z.object({
   name: z.string().trim().min(2, 'Enter contact person name.').max(100),
   email: z.string().trim().email('Enter a valid business email.').max(254),
   phone: z.string().trim().regex(phoneRegex, 'Enter a valid mobile number.'),
-  password: z.string().min(10, 'Use a password with at least 10 characters.').max(128),
+  password: strongPasswordSchema,
   businessName: z.string().trim().min(2, 'Enter business or agency name.').max(140),
   businessType: z.enum(['individual', 'fleet_agency', 'rto_consultant', 'dealership', 'legal_partner']).default('individual'),
   gstNumber: z.string().trim().max(20).optional(),
@@ -104,5 +111,6 @@ module.exports = {
   fastagLookupSchema,
   supportTicketSchema,
   agentRegisterSchema,
+  strongPasswordSchema,
 };
 

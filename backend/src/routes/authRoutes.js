@@ -9,7 +9,7 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { requireAuth, optionalAuth, readToken } = require('../middleware/auth');
 const { isDatabaseReady } = require('../config/db');
-const { authLimiter, otpLimiter } = require('../middleware/rateLimiters');
+const { authLimiter, registerLimiter, otpLimiter } = require('../middleware/rateLimiters');
 const { validate } = require('../middleware/validate');
 const {
   registerSchema,
@@ -19,6 +19,7 @@ const {
   forgotPasswordSchema,
   resetPasswordSchema,
   profileUpdateSchema,
+  strongPasswordSchema,
 } = require('../validators/schemas');
 const { recordAudit } = require('../utils/audit');
 const { dispatchEmail, dispatchSms, createNotification } = require('../services/notifications');
@@ -34,13 +35,17 @@ const {
 const router = express.Router();
 
 const normalizePhone = (value = '') => String(value).replace(/[\s()-]/g, '');
+// Valid bcryptjs cost-12 hash used strictly to equalize timing when account is missing.
+const DUMMY_BCRYPT_HASH = '$2b$12$C6UzMDM.H6dfI/f/IKcEeO7e1k1Qqv1d6X2qQ5d8m8iZ3o8p9L1yW';
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCK_DURATION_MS = 15 * 60 * 1000;
 
 async function issueUserSession(user, res, req) {
   const { accessToken, refreshToken, refreshEntry } = createTokens(user, req.get('user-agent'));
   await User.updateOne(
     { _id: user._id },
     {
-      $set: { lastLoginAt: new Date() },
+      $set: { lastLoginAt: new Date(), failedLoginAttempts: 0, lockUntil: null },
       $push: { refreshTokens: { $each: [refreshEntry], $slice: -5 } },
     },
   );
@@ -51,7 +56,7 @@ async function issueUserSession(user, res, req) {
   return {};
 }
 
-router.post('/register', authLimiter, requireDatabase, validate(registerSchema), asyncHandler(async (req, res) => {
+router.post('/register', registerLimiter, requireDatabase, validate(registerSchema), asyncHandler(async (req, res) => {
   const { name, email, phone, password, city, state } = req.body;
   const normalizedEmail = email.toLowerCase();
   const normalizedPhone = normalizePhone(phone);
@@ -89,8 +94,28 @@ router.post('/login', authLimiter, requireDatabase, validate(loginSchema), async
     ? { email: email.toLowerCase() }
     : { phone: normalizePhone(phone) };
 
-  const user = await User.findOne(query).select('+passwordHash');
-  if (!user || !user.isActive || !(await bcrypt.compare(password, user.passwordHash))) {
+  const user = await User.findOne(query).select('+passwordHash +failedLoginAttempts +lockUntil');
+  if (user && user.lockUntil && user.lockUntil > new Date()) {
+    await recordAudit({ actor: user, action: 'user.login_locked', entityType: 'user', entityId: user._id, req }).catch(() => {});
+    throw new AppError(429, 'ACCOUNT_LOCKED', 'Too many failed sign-in attempts. Please wait 15 minutes before trying again.');
+  }
+
+  const passwordValid = await bcrypt.compare(password, user?.passwordHash || DUMMY_BCRYPT_HASH);
+  if (!user || !user.isActive || !passwordValid) {
+    if (user && user.isActive) {
+      const nextAttempts = Number(user.failedLoginAttempts || 0) + 1;
+      const shouldLock = nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS;
+      await User.updateOne(
+        { _id: user._id },
+        {
+          $set: {
+            failedLoginAttempts: shouldLock ? 0 : nextAttempts,
+            lockUntil: shouldLock ? new Date(Date.now() + LOGIN_LOCK_DURATION_MS) : null,
+          },
+        },
+      );
+      await recordAudit({ actor: user, action: shouldLock ? 'user.account_locked' : 'user.login_failed', entityType: 'user', entityId: user._id, req }).catch(() => {});
+    }
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Email/mobile or password is incorrect.');
   }
 
@@ -103,22 +128,33 @@ router.post('/refresh', authLimiter, requireDatabase, asyncHandler(async (req, r
   const cookies = (req.get('cookie') || '').split(';');
   const cookiePair = cookies.find((c) => c.trim().startsWith(`${config.refreshCookieName}=`));
   const rawRefresh = req.body?.refreshToken || (cookiePair ? decodeURIComponent(cookiePair.trim().slice(config.refreshCookieName.length + 1)) : '');
-  if (!rawRefresh) {
+  if (!rawRefresh || typeof rawRefresh !== 'string') {
     throw new AppError(401, 'REFRESH_TOKEN_MISSING', 'Session refresh token is required.');
   }
 
   let payload;
   try {
-    payload = jwt.verify(rawRefresh, config.jwtRefreshSecret);
+    payload = jwt.verify(rawRefresh, config.jwtRefreshSecret, { algorithms: ['HS256'] });
   } catch {
+    clearSessionCookies(res);
+    throw new AppError(401, 'REFRESH_TOKEN_INVALID', 'Your session has expired. Please sign in again.');
+  }
+
+  if (payload.type !== 'refresh' || !payload.sub) {
     clearSessionCookies(res);
     throw new AppError(401, 'REFRESH_TOKEN_INVALID', 'Your session has expired. Please sign in again.');
   }
 
   const tokenHash = hashToken(rawRefresh);
   const user = await User.findOne({ _id: payload.sub, isActive: true }).select('+refreshTokens');
-  const existing = user?.refreshTokens?.find((entry) => entry.tokenHash === tokenHash && entry.expiresAt > new Date());
+  const versionMatch = user && (payload.tokenVersion ?? 0) === (user.tokenVersion ?? 0);
+  const existing = versionMatch && user.refreshTokens?.find((entry) => entry.tokenHash === tokenHash && entry.expiresAt > new Date());
   if (!user || !existing) {
+    // Possible stolen refresh token replay: revoke all sessions for safety.
+    if (user) {
+      await User.updateOne({ _id: user._id }, { $set: { refreshTokens: [] }, $inc: { tokenVersion: 1 } }).catch(() => {});
+      await recordAudit({ actor: user, action: 'user.refresh_token_reuse_detected', entityType: 'user', entityId: user._id, req }).catch(() => {});
+    }
     clearSessionCookies(res);
     throw new AppError(401, 'REFRESH_TOKEN_REVOKED', 'Session is no longer valid. Please sign in again.');
   }
@@ -182,17 +218,21 @@ router.post('/otp/verify', otpLimiter, requireDatabase, validate(otpVerifySchema
     throw new AppError(429, 'OTP_ATTEMPTS_EXCEEDED', 'Too many incorrect OTP attempts. Request a new code.');
   }
   if (user.otpPurpose !== req.body.purpose || user.otpCodeHash !== hashToken(req.body.otp)) {
-    await User.updateOne({ _id: user._id }, { $inc: { otpAttempts: 1 } });
+    await User.updateOne({ _id: user._id, otpAttempts: { $lt: 5 } }, { $inc: { otpAttempts: 1 } });
     throw new AppError(400, 'OTP_INCORRECT', 'The OTP code entered is incorrect.');
   }
 
-  await User.updateOne(
-    { _id: user._id },
+  const verifiedUser = await User.findOneAndUpdate(
+    { _id: user._id, otpCodeHash: user.otpCodeHash, otpAttempts: { $lt: 5 } },
     {
       $set: { phoneVerified: true, otpAttempts: 0 },
       $unset: { otpCodeHash: '', otpExpiresAt: '', otpPurpose: '' },
     },
+    { new: true },
   );
+  if (!verifiedUser) {
+    throw new AppError(429, 'OTP_ATTEMPTS_EXCEEDED', 'Too many incorrect OTP attempts. Request a new code.');
+  }
   user.phoneVerified = true;
 
   let mobileSession = {};
@@ -270,9 +310,13 @@ router.post('/reset-password', authLimiter, requireDatabase, validate(resetPassw
   }
   user.passwordHash = await bcrypt.hash(req.body.newPassword, 12);
   user.refreshTokens = [];
+  user.tokenVersion = Number(user.tokenVersion || 0) + 1;
+  user.failedLoginAttempts = 0;
+  user.lockUntil = undefined;
   user.resetPasswordTokenHash = undefined;
   user.resetPasswordExpiresAt = undefined;
   await user.save();
+  clearSessionCookies(res);
   await recordAudit({ actor: user, action: 'user.password_reset', entityType: 'user', entityId: user._id, req });
   res.json({ ok: true, message: 'Your password has been reset. Please sign in.' });
 }));
@@ -302,12 +346,21 @@ router.patch('/profile', requireDatabase, requireAuth, validate(profileUpdateSch
   res.json({ user: publicUser(updated) });
 }));
 
-router.post('/logout', asyncHandler(async (req, res) => {
+router.post('/logout', optionalAuth, asyncHandler(async (req, res) => {
   const cookies = (req.get('cookie') || '').split(';');
   const cookiePair = cookies.find((c) => c.trim().startsWith(`${config.refreshCookieName}=`));
   const rawRefresh = req.body?.refreshToken || (cookiePair ? decodeURIComponent(cookiePair.trim().slice(config.refreshCookieName.length + 1)) : '');
-  if (rawRefresh && req.user?._id) {
-    await User.updateOne({ _id: req.user._id }, { $pull: { refreshTokens: { tokenHash: hashToken(rawRefresh) } } }).catch(() => {});
+  let targetUserId = req.user?._id;
+  if (!targetUserId && typeof rawRefresh === 'string' && rawRefresh) {
+    try {
+      const payload = jwt.verify(rawRefresh, config.jwtRefreshSecret, { algorithms: ['HS256'] });
+      if (payload.type === 'refresh' && payload.sub) targetUserId = payload.sub;
+    } catch {
+      // Ignore expired/invalid refresh cookie during logout cleanup.
+    }
+  }
+  if (rawRefresh && targetUserId && isDatabaseReady()) {
+    await User.updateOne({ _id: targetUserId }, { $pull: { refreshTokens: { tokenHash: hashToken(rawRefresh) } } }).catch(() => {});
   }
   clearSessionCookies(res);
   res.json({ ok: true });
@@ -315,17 +368,21 @@ router.post('/logout', asyncHandler(async (req, res) => {
 
 router.post('/change-password', requireDatabase, requireAuth, asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
-  if (typeof newPassword !== 'string' || newPassword.length < 10 || newPassword.length > 128) {
-    throw new AppError(400, 'VALIDATION_ERROR', 'Use a new password with at least 10 characters.');
+  const parsed = strongPasswordSchema.safeParse(newPassword);
+  if (!parsed.success) {
+    throw new AppError(400, 'VALIDATION_ERROR', parsed.error.issues[0]?.message || 'Use a stronger password (min 10 chars, upper, lower, number).');
   }
   const user = await User.findById(req.user._id).select('+passwordHash');
   if (!currentPassword || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
     throw new AppError(400, 'CURRENT_PASSWORD_INVALID', 'Your current password is incorrect.');
   }
-  user.passwordHash = await bcrypt.hash(newPassword, 12);
+  user.passwordHash = await bcrypt.hash(parsed.data, 12);
+  user.refreshTokens = [];
+  user.tokenVersion = Number(user.tokenVersion || 0) + 1;
   await user.save();
   await recordAudit({ actor: req.user, action: 'user.password_changed', entityType: 'user', entityId: req.user._id, req });
-  res.json({ ok: true });
+  clearSessionCookies(res);
+  res.json({ ok: true, message: 'Password updated. Please sign in again with your new password.' });
 }));
 
 module.exports = router;

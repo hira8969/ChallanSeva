@@ -27,6 +27,9 @@ const userSchema = new mongoose.Schema({
   resetPasswordTokenHash: { type: String, select: false },
   resetPasswordExpiresAt: { type: Date, select: false },
   refreshTokens: { type: [refreshTokenSchema], default: [], select: false },
+  tokenVersion: { type: Number, default: 0 },
+  failedLoginAttempts: { type: Number, default: 0, select: false },
+  lockUntil: { type: Date, select: false },
   lastLoginAt: { type: Date },
 }, { timestamps: true, versionKey: false });
 

@@ -62,11 +62,18 @@ function AuthShell({ eyebrow, title, subtitle, children }) {
   )
 }
 
+function safeNextPath(raw) {
+  if (typeof raw !== 'string') return ''
+  const trimmed = raw.trim()
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) return ''
+  return trimmed
+}
+
 export function LoginPage() {
   usePageTitle('Sign In')
   const { user, login, verifyOtpLogin } = useAuth()
   const navigate = useNavigate()
-  const next = new URLSearchParams(useLocation().search).get('next')
+  const next = safeNextPath(new URLSearchParams(useLocation().search).get('next'))
   const [mode, setMode] = useState('password')
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -237,7 +244,7 @@ export function RegisterPage() {
   usePageTitle('Create Account')
   const { user, register } = useAuth()
   const navigate = useNavigate()
-  const next = new URLSearchParams(useLocation().search).get('next')
+  const next = safeNextPath(new URLSearchParams(useLocation().search).get('next'))
   const [form, setForm] = useState({ name: '', email: '', phone: '', city: '', state: '', password: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -254,7 +261,9 @@ export function RegisterPage() {
     if (form.name.trim().length < 2) return setError('Enter your full name.')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError('Enter a valid email address.')
     if (!/^\+?[0-9\s()-]{10,20}$/.test(form.phone.trim())) return setError('Enter a valid mobile number.')
-    if (form.password.length < 10) return setError('Use a password with at least 10 characters.')
+    if (form.password.length < 10 || !/[a-z]/.test(form.password) || !/[A-Z]/.test(form.password) || !/[0-9]/.test(form.password)) {
+      return setError('Use a password with at least 10 characters, upper & lowercase letters, and a number.')
+    }
     setBusy(true)
     try {
       const created = await register({

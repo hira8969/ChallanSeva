@@ -1,6 +1,7 @@
 const express = require('express');
 const { requireDatabase } = require('../config/db');
 const { requireAuth } = require('../middleware/auth');
+const { requireObjectId } = require('../middleware/validate');
 const Notification = require('../models/Notification');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
@@ -16,7 +17,7 @@ router.get('/', asyncHandler(async (req, res) => {
   res.json({ notifications, unreadCount });
 }));
 
-router.patch('/:id/read', asyncHandler(async (req, res) => {
+router.patch('/:id/read', requireObjectId('id'), asyncHandler(async (req, res) => {
   const notification = await Notification.findOneAndUpdate(
     { _id: req.params.id, recipient: req.user._id },
     { $set: { readAt: new Date() } },

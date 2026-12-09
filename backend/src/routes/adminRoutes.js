@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 const { requireDatabase } = require('../config/db');
 const { requireAuth, requireRoles } = require('../middleware/auth');
+const { requireObjectId } = require('../middleware/validate');
 const User = require('../models/User');
 const VehicleReport = require('../models/VehicleReport');
 const VehicleSearch = require('../models/VehicleSearch');
@@ -27,6 +28,7 @@ const { createNotification } = require('../services/notifications');
 const { recordAudit } = require('../utils/audit');
 const gateway = require('../services/paymentGateway');
 const { privateUploadDirectory } = require('../services/storageService');
+const { isSafeExternalHttpsUrl, safeDownloadFilename, resolveSafeUploadPath } = require('../utils/fileSecurity');
 
 const router = express.Router();
 router.use(requireDatabase, requireAuth, requireRoles('admin', 'super_admin'));
@@ -44,8 +46,9 @@ function searchFilter(value) {
 }
 
 function csvCell(val) {
-  const str = String(val ?? '').replace(/"/g, '""');
-  return `"${str}"`;
+  let str = String(val ?? '');
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
+  return `"${str.replace(/"/g, '""')}"`;
 }
 
 router.get('/overview', asyncHandler(async (_req, res) => {
@@ -117,9 +120,12 @@ router.get('/customers', asyncHandler(async (req, res) => {
   res.json({ customers, page, limit, total, pages: Math.ceil(total / limit) });
 }));
 
-router.patch('/customers/:id', asyncHandler(async (req, res) => {
+router.patch('/customers/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   if (typeof req.body?.isActive !== 'boolean') throw new AppError(400, 'VALIDATION_ERROR', 'Choose whether this customer account is active.');
-  const customer = await User.findOneAndUpdate({ _id: req.params.id, role: 'customer' }, { $set: { isActive: req.body.isActive } }, { new: true })
+  const updateOp = req.body.isActive
+    ? { $set: { isActive: true } }
+    : { $set: { isActive: false, refreshTokens: [] }, $inc: { tokenVersion: 1 } };
+  const customer = await User.findOneAndUpdate({ _id: req.params.id, role: 'customer' }, updateOp, { new: true })
     .select('name email phone role isActive');
   if (!customer) throw new AppError(404, 'CUSTOMER_NOT_FOUND', 'Customer not found.');
   await recordAudit({ actor: req.user, action: 'customer.access_changed', entityType: 'user', entityId: customer._id, metadata: { isActive: customer.isActive }, req });
@@ -130,7 +136,7 @@ router.get('/users', asyncHandler(async (req, res) => {
   const { page, limit, skip } = pagination(req.query);
   const regex = searchFilter(req.query.search);
   const filter = {};
-  if (req.query.role) filter.role = req.query.role;
+  if (typeof req.query.role === 'string' && ['customer', 'agent', 'admin', 'super_admin'].includes(req.query.role)) filter.role = req.query.role;
   if (regex) filter.$or = [{ name: regex }, { email: regex }, { phone: regex }];
   const [users, total] = await Promise.all([
     User.find(filter).select('name email phone role isActive phoneVerified emailVerified createdAt lastLoginAt').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
@@ -190,16 +196,19 @@ router.post('/agents', asyncHandler(async (req, res) => {
   res.status(201).json({ agent: { id: agentUser._id, name: agentUser.name, email: agentUser.email, phone: agentUser.phone, isActive: agentUser.isActive, agentProfile: profile } });
 }));
 
-router.patch('/agents/:id', asyncHandler(async (req, res) => {
+router.patch('/agents/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   if (typeof req.body?.isActive !== 'boolean') throw new AppError(400, 'VALIDATION_ERROR', 'Choose whether this agent account is active.');
-  const agent = await User.findOneAndUpdate({ _id: req.params.id, role: 'agent' }, { $set: { isActive: req.body.isActive } }, { new: true })
+  const updateOp = req.body.isActive
+    ? { $set: { isActive: true } }
+    : { $set: { isActive: false, refreshTokens: [] }, $inc: { tokenVersion: 1 } };
+  const agent = await User.findOneAndUpdate({ _id: req.params.id, role: 'agent' }, updateOp, { new: true })
     .select('name email phone role isActive');
   if (!agent) throw new AppError(404, 'AGENT_NOT_FOUND', 'Agent not found.');
   await recordAudit({ actor: req.user, action: 'agent.access_changed', entityType: 'user', entityId: agent._id, metadata: { isActive: agent.isActive }, req });
   res.json({ agent });
 }));
 
-router.patch('/agents/:id/approval', asyncHandler(async (req, res) => {
+router.patch('/agents/:id/approval', requireObjectId('id'), asyncHandler(async (req, res) => {
   const { approvalStatus, commissionRatePercent, rejectionReason } = req.body || {};
   if (!['pending', 'approved', 'rejected', 'suspended'].includes(approvalStatus)) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Choose a valid approval status.');
@@ -234,8 +243,8 @@ router.patch('/agents/:id/approval', asyncHandler(async (req, res) => {
 router.get('/searches', asyncHandler(async (req, res) => {
   const { page, limit, skip } = pagination(req.query);
   const filter = {};
-  if (req.query.serviceType) filter.serviceType = req.query.serviceType;
-  if (req.query.status) filter.status = req.query.status;
+  if (typeof req.query.serviceType === 'string' && req.query.serviceType) filter.serviceType = req.query.serviceType;
+  if (typeof req.query.status === 'string' && req.query.status) filter.status = req.query.status;
   const regex = searchFilter(req.query.search);
   if (regex) filter.$or = [{ query: regex }, { phone: regex }, { state: regex }];
 
@@ -259,7 +268,7 @@ router.get('/vehicle-reports', asyncHandler(async (req, res) => {
   res.json({ reports, page, limit, total, pages: Math.ceil(total / limit) });
 }));
 
-router.patch('/vehicle-reports/:id', asyncHandler(async (req, res) => {
+router.patch('/vehicle-reports/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const { activeChallanCount, challanStatus, insuranceStatus, insuranceValidUpto } = req.body || {};
   const update = {};
   if (activeChallanCount !== undefined && Number.isFinite(Number(activeChallanCount))) {
@@ -297,7 +306,7 @@ router.get('/challans', asyncHandler(async (req, res) => {
   res.json({ challans, page, limit, total, pages: Math.ceil(total / limit) });
 }));
 
-router.patch('/challans/:id', asyncHandler(async (req, res) => {
+router.patch('/challans/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const { status, disputeNote } = req.body || {};
   const allowed = ['pending', 'paid', 'processing', 'under_process', 'failed', 'disputed', 'disposed', 'unknown'];
   const update = {};
@@ -326,7 +335,7 @@ router.get('/cases', asyncHandler(async (req, res) => {
   res.json({ cases, page, limit, total, pages: Math.ceil(total / limit) });
 }));
 
-router.post('/cases/:id/assign', asyncHandler(async (req, res) => {
+router.post('/cases/:id/assign', requireObjectId('id'), asyncHandler(async (req, res) => {
   const agent = await User.findOne({ _id: req.body?.agentId, role: 'agent', isActive: true }).select('name email');
   if (!agent) throw new AppError(400, 'AGENT_NOT_AVAILABLE', 'Choose an active agent.');
   const record = await Case.findById(req.params.id);
@@ -357,16 +366,18 @@ router.get('/leads', asyncHandler(async (req, res) => {
   res.json({ leads, page, limit, total, pages: Math.ceil(total / limit) });
 }));
 
-router.get('/leads/:id/attachment', asyncHandler(async (req, res) => {
+router.get('/leads/:id/attachment', requireObjectId('id'), asyncHandler(async (req, res) => {
   const lead = await Lead.findById(req.params.id).select('+attachment.storedName');
   if (!lead?.attachment?.storedName) throw new AppError(404, 'ATTACHMENT_NOT_FOUND', 'This enquiry has no attachment.');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', 'sandbox');
   res.type(lead.attachment.contentType).download(
-    path.join(privateUploadDirectory, path.basename(lead.attachment.storedName)),
-    lead.attachment.originalName,
+    resolveSafeUploadPath(privateUploadDirectory, lead.attachment.storedName),
+    safeDownloadFilename(lead.attachment.originalName),
   );
 }));
 
-router.patch('/leads/:id', asyncHandler(async (req, res) => {
+router.patch('/leads/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const lead = await Lead.findById(req.params.id);
   if (!lead) throw new AppError(404, 'LEAD_NOT_FOUND', 'Lead not found.');
   if (req.body?.status) {
@@ -400,7 +411,7 @@ router.get('/payments', asyncHandler(async (req, res) => {
   res.json({ payments, page, limit, total, pages: Math.ceil(total / limit) });
 }));
 
-router.post('/payments/:id/refund', asyncHandler(async (req, res) => {
+router.post('/payments/:id/refund', requireObjectId('id'), asyncHandler(async (req, res) => {
   const payment = await Payment.findById(req.params.id);
   if (!payment) throw new AppError(404, 'PAYMENT_NOT_FOUND', 'Payment record not found.');
   if (!payment.paymentId) throw new AppError(409, 'PAYMENT_REFERENCE_MISSING', 'This transaction has no verified gateway payment reference.');
@@ -455,7 +466,7 @@ router.get('/refunds', asyncHandler(async (req, res) => {
   res.json({ refunds });
 }));
 
-router.patch('/refunds/:id', asyncHandler(async (req, res) => {
+router.patch('/refunds/:id', requireObjectId('id'), asyncHandler(async (req, res) => {
   const { action } = req.body || {};
   const refundDoc = await Refund.findById(req.params.id);
   if (!refundDoc) throw new AppError(404, 'REFUND_NOT_FOUND', 'Refund request not found.');
@@ -503,6 +514,9 @@ router.patch('/providers/:code', asyncHandler(async (req, res) => {
   const update = {};
   for (const key of allowedFields) {
     if (req.body?.[key] !== undefined) update[key] = req.body[key];
+  }
+  if (update.baseUrl !== undefined && !isSafeExternalHttpsUrl(update.baseUrl)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Provider baseUrl must be a public HTTPS URL.');
   }
   const provider = await APIProvider.findOneAndUpdate({ code: req.params.code }, { $set: update }, { new: true });
   if (!provider) throw new AppError(404, 'PROVIDER_NOT_FOUND', 'API provider record not found.');
